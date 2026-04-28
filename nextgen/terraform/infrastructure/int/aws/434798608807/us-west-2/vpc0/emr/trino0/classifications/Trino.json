@@ -1,0 +1,12 @@
+[
+  {
+    "Classification": "trino-connector-hive",
+    "Properties": {
+      "hive.s3-file-system-type": "EMRFS",
+      "hive.metastore.uri": "thrift://${metastore_fqdn}:9083",
+      "hive.hdfs.authentication.type": "NONE",
+      "hive.s3select-pushdown.enabled": "true",
+      "hive.s3select-pushdown.max-connections": "500"
+    }
+  }
+]

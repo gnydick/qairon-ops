@@ -1,0 +1,3 @@
+import rookie
+
+# version %--version--%

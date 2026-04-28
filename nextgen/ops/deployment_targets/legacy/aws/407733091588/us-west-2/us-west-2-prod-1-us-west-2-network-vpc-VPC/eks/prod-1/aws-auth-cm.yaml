@@ -1,0 +1,59 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aws-auth
+  namespace: kube-system
+data:
+  mapRoles: |
+    - groups:
+      - system:bootstrappers
+      - system:nodes
+      rolearn: arn:aws:iam::407733091588:role/prod-1-us-west-2-database-tier-wo-NodeInstanceRole-92ZL1D2JOOSI
+      username: system:node:{{EC2PrivateDNSName}}
+    - groups:
+      - system:bootstrappers
+      - system:nodes
+      rolearn: arn:aws:iam::407733091588:role/prod-1-us-west-2-database-tier-op-NodeInstanceRole-2OBTFKKN0XWR
+      username: system:node:{{EC2PrivateDNSName}}
+    - groups:
+      - system:bootstrappers
+      - system:nodes
+      rolearn: arn:aws:iam::407733091588:role/prod-1-us-west-2-util-tier-nodes-NodeInstanceRole-115R25M1REOTL
+      username: system:node:{{EC2PrivateDNSName}}
+    - groups:
+      - system:bootstrappers
+      - system:nodes
+      rolearn: arn:aws:iam::407733091588:role/prod-1-us-west-2-microservice-tie-NodeInstanceRole-55F61R9T7735
+      username: system:node:{{EC2PrivateDNSName}}
+    - groups:
+      - system:bootstrappers
+      - system:nodes
+      rolearn: arn:aws:iam::407733091588:role/prod-1-us-west-2-game-server-tier-NodeInstanceRole-1SCO6X107MSQY
+      username: system:node:{{EC2PrivateDNSName}}
+    - groups:
+      - system:bootstrappers
+      - system:nodes
+      rolearn: arn:aws:iam::407733091588:role/prod-1-us-west-2-gateway-tier-nod-NodeInstanceRole-TZPQK0DLUFVK
+      username: system:node:{{EC2PrivateDNSName}}
+    - groups:
+      - system:bootstrappers
+      - system:nodes
+      rolearn: arn:aws:iam::407733091588:role/prod-1-us-west-2-monitoring-tier-NodeInstanceRole-1AOM1S4B07LV3
+      username: system:node:{{EC2PrivateDNSName}}
+    - groups:
+      - system:masters
+      rolearn: arn:aws:iam::407733091588:role/prod-1-us-west-2-bastion-instances-IAMRole-K32G790GKK12
+      username: bastion
+    - rolearn: arn:aws:iam::407733091588:role/prod-1-us-west-2-game-server-tier-NodeInstanceRole-1VSD9DXEODGWX
+      username: system:node:{{EC2PrivateDNSName}}
+      groups:
+        - system:bootstrappers
+        - system:nodes
+    - rolearn: arn:aws:iam::407733091588:role/xaccount-eks-ci
+      username: hub-jenkins-prod-1
+      groups:
+        - system:masters
+    - rolearn: arn:aws:iam::407733091588:role/AWSReservedSSO_AWSPowerUserAccess_db418410654ff6ce
+      username: aws-power-users:{{SessionName}}
+      groups:
+        - system:masters

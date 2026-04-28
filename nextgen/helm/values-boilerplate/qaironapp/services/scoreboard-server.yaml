@@ -1,0 +1,97 @@
+# Docker image for pod
+image:
+  repository: %--repo--%
+  pullPolicy: IfNotPresent
+  tag: %--tag--%
+
+replicaCount: 2
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+environment: ""
+
+##########################
+# POD Autoscaler
+##########################
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 80
+  # targetMemoryUtilizationPercentage: 80
+
+# Update strategy
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 1
+    maxUnavailable: 1
+
+# Container startup command
+command:
+  - "/bin/bash"
+  - "-c"
+  - "./start.sh $(JVM_ARGS) -Dlogging.level.com.qairon.scoreboard=DEBUG"
+
+# Environment variables for pod
+env:
+  - name: JVM_ARGS
+    value: "-Xmx1000m -Xms1000m"
+
+# Pod resources
+resources:
+  requests:
+    cpu: "250m"
+    memory: "1250Mi"
+  limits:
+    # cpu: no limits
+    memory: "1250Mi"
+
+# livenessProbe configuration
+livenessProbe:
+  httpGet:
+    path: /health/v1/lively
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  failureThreshold: 10
+
+# livenessProbe configuration
+readinessProbe:
+  httpGet:
+    path: /health/v1/ready
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  failureThreshold: 2
+
+# Container ports
+containerPorts:
+  - containerPort: 8080
+  - containerPort: 8081
+
+# k8s Service
+service:
+  # k8s Service type
+  type: ClusterIP
+  # k8s Service ports (If you adding new ports make sure that you set them in "containerPorts" too)
+  ports:
+    - port: 8080
+      targetPort: 8080
+      name: http-rest
+    - port: 8081
+      targetPort: 8081
+      name: grpc
+
+# K8s ServiceAccount for pod
+serviceAccount:
+  create: true
+  name: "scoreboard-server"
+  annotations:
+    eks.amazonaws.com/role-arn: %---role_arn---%
+
+secrets: |
+%--secrets--%

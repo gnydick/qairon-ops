@@ -1,0 +1,10 @@
+data "terraform_remote_state" "route53" {
+  backend = "s3"
+
+  config = {
+    key    = format("%s/route53", var.region)
+    bucket = format("terraform-state-backend-%s.s3-bucket", data.aws_caller_identity.core-lib.account_id)
+    region = var.tfstate_region
+  }
+}
+

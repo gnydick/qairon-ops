@@ -1,0 +1,15 @@
+# from --set arguments
+
+#airflow.fernetKey
+airflow.image.repository
+airflow.image.tag
+efsFolder.name
+environment
+ingress.web.duo_host
+ingress.web.host
+mysql.mysqlHost
+mysql.mysqlPassword
+s3BucketName
+smtp.mail_from
+worker.image.repository
+worker.image.tag

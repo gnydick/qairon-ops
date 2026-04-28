@@ -1,0 +1,127 @@
+{
+  "targets": {
+    "windows-editor": {
+      "type": "build",
+      "service": "qaironapp:astral:windows-editor"
+    },
+    "linux-server": {
+      "service": "qaironapp:astral:gameserver-linux",
+      "type": "build",
+      "depends": [
+        "windows-editor"
+      ]
+    },
+    "mac-editor": {
+      "type": "build",
+      "service": "qaironapp:astral:mac-editor"
+    },
+    "lighting": {
+      "service": "qaironapp:astral:lighting",
+      "type": "build",
+      "depends": [
+        "windows-editor"
+      ]
+    },
+    "ios-client": {
+      "service": "qaironapp:astral:ios-client",
+      "type": "build",
+      "depends": [
+        "mac-editor",
+        "lighting"
+      ]
+    },
+    "windows-client": {
+      "service": "qaironapp:astral:windows-client",
+      "type": "build",
+      "depends": [
+        "windows-editor"
+      ]
+    },
+    "content-ingestion": {
+      "service": "qaironapp:astral:content-ingestion",
+      "type": "build",
+      "depends": [
+        "windows-editor"
+      ]
+    },
+    "bake-ios-client": {
+      "type": "bake",
+      "deployment": "dev:apple:appstore:us:default:ios:testflight:qaironapp:astral:ios-client:default",
+      "depends": [
+        "ios-client"
+      ]
+    },
+    "bake-linux-server": {
+      "type": "bake",
+      "deployment": "dev:aws:702861675511:us-west-2:vpc0:gl_fleet:qairondev:qaironapp:astral:gameserver-linux:default",
+      "depends": [
+        "linux-server"
+      ]
+    },
+    "bake-content": {
+      "type": "bake",
+      "deployment": "dev:aws:702861675511:us-west-2:vpc0:rest-api:ingestion-manager:qaironapp:astral:content-ingestion:default",
+      "depends": [
+        "content-ingestion"
+      ]
+    },
+    "deploy-ios-client": {
+      "type": "deploy",
+      "depends": [
+        "bake-ios-client"
+      ]
+    },
+    "deploy-linux-server": {
+      "type": "deploy",
+      "depends": [
+        "bake-linux-server"
+      ]
+    },
+    "deploy-content": {
+      "type": "deploy",
+      "depends": [
+        "bake-content"
+      ]
+    },
+    "gamelift-fleet-completion": {
+      "type": "jenkins",
+      "jenkins_job": "CICD/gamelift-fleet-completion",
+      "job_parameters": {
+        "GAMELIFT_RELEASE_ID": "${context.services['qaironapp:astral:gameserver-linux'].release_id}"
+      },
+      "depends": [
+        "deploy-linux-server"
+      ]
+    },
+    "testflight-completion": {
+      "type": "jenkins",
+      "jenkins_job": "CICD/testflight-completion",
+      "job_parameters": {
+        "TESTFLIGHT_RELEASE_ID": "${context.services['qaironapp:astral:ios-client'].release_id}"
+      },
+      "depends": [
+        "deploy-ios-client"
+      ]
+    },
+    "backtrace-upload": {
+      "type": "jenkins",
+      "jenkins_job": "CICD/backtrace-upload",
+      "job_parameters": {
+        "BUILD_ID": "${context.services['qaironapp:astral:gameserver-linux'].build_id}"
+      },
+      "depends": [
+        "deploy-linux-server"
+      ]
+    },
+    "instabug-upload": {
+      "type": "jenkins",
+      "jenkins_job": "CICD/instabug-upload",
+      "job_parameters": {
+        "BUILD_ID": "${context.services['qaironapp:astral:ios-client'].build_id}"
+      },
+      "depends": [
+        "deploy-ios-client"
+      ]
+    }
+  }
+}

@@ -1,0 +1,10 @@
+environment     = "int"
+config          = "default"
+org             = "imvu"
+dept            = "de"
+role             = "tfstate"
+region          = "us-west-2"
+provider_region = "us-west-2"
+tfstate_region = "us-west-2"
+
+vpc_ep_svc = "com.amazonaws.vpce.us-west-2.vpce-svc-060810a91f8662741"

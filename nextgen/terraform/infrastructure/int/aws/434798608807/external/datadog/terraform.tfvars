@@ -1,0 +1,8 @@
+org                                 = "imvu"
+dept                                = "de"
+environment                         = "int"
+role                                = "monitoring"
+config                              = "default"
+region                              = "us-west-2"
+provider_region                     = "us-west-2"
+datadog_aws_integration_external_id = "dc096f14f442401ea0ce53333da3093f"

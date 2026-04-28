@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: all-app-qairon
+  namespace: qairon-services
+  labels:
+    owned-by-microservice: configuration-manager
+    repo: property
+data:
+  all-app_qairon.yaml: |
+    force_upgrade:
+      client_only:
+        perm:
+          211105:
+            property:
+              required_version: "1.0.35.21518"
+    host_room_creation:
+      client_only:
+        perm:
+          211122:
+            property:
+              enabled: true

@@ -1,0 +1,31 @@
+
+
+  # aws_security_group.asg-sg will be created
+  # aws_security_group_rule.inbound_rule will be created
+  # aws_security_group_rule.outbound_rule will be created
+
+
+
+
+
+  # module.secrets.aws_secretsmanager_secret_policy.read-only-access["trino_cluster_key"] will be created
+  # module.secrets.aws_secretsmanager_secret_policy.read-only-access["trino_di_password"] will be created
+  # module.secrets.aws_secretsmanager_secret_policy.read-only-access["trino_keystore_password"] will be created
+  # module.secrets.aws_secretsmanager_secret_version.secret-stub["trino_cluster_key"] will be created
+  # module.secrets.aws_secretsmanager_secret_version.secret-stub["trino_di_password"] will be created
+  # module.secrets.aws_secretsmanager_secret_version.secret-stub["trino_keystore_password"] will be created
+
+
+# aws_launch_template.di-cron-asg will be created
+    # aws_iam_instance_profile.di-cron will be created
+  # module.asg.aws_autoscaling_group.asg will be created
+
+
+  # aws_ssm_parameter.cloudwatch-agent-config will be created
+  # aws_ssm_association.di_admin_cron will be created
+  # aws_ssm_parameter.di-admin-cron["assets-location"] will be created
+    # aws_ssm_document.di_admin_cron will be created
+
+  # module.secrets.aws_secretsmanager_secret.service-secrets["trino_cluster_key"] will be created
+  # module.secrets.aws_secretsmanager_secret.service-secrets["trino_di_password"] will be created
+  # module.secrets.aws_secretsmanager_secret.service-secrets["trino_keystore_password"] will be created

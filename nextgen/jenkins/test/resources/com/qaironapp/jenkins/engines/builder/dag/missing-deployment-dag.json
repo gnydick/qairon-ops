@@ -1,0 +1,14 @@
+{
+  "targets": {
+    "fake-target": {
+      "type": "build",
+      "service": "fake-service"
+    },
+    "fake-bake-target": {
+      "type": "bake",
+      "depends": [
+        "fake-target"
+      ]
+    }
+  }
+}

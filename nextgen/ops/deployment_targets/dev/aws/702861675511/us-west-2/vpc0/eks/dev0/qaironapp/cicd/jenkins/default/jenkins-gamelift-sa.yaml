@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: jenkins-gamelift
+  namespace: qairon-cicd
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::702861675511:role/mock-hub-gamelift-ci
+
+
+
+
+

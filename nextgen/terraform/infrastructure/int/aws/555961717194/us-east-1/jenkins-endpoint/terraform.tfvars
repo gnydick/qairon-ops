@@ -1,0 +1,11 @@
+config          = "default"
+dept            = "data-analysts"
+environment     = "int"
+org             = "imvu"
+provider_region = "us-east-1"
+region          = "us-east-1"
+role            = "automation"
+tfstate_region = "us-east-1"
+
+zone_id = "Z03078852HZQ9URSMWTU6"
+service_name = "com.amazonaws.vpce.us-east-1.vpce-svc-030872b4f2150ef3d"

@@ -1,0 +1,113 @@
+[profile hub]
+role_arn = arn:aws:iam::126252960572:role/xaccount-eks-ci
+web_identity_token_file = /var/run/secrets/eks.amazonaws.com/serviceaccount/token
+
+########### eks ##################
+[profile prod-spoke]
+role_arn = arn:aws:iam::923799771136:role/xaccount-eks-ci
+source_profile = hub
+role_session_name = prod-spoke
+
+[profile dev-spoke]
+role_arn = arn:aws:iam::702861675511:role/xaccount-eks-ci
+source_profile = hub
+role_session_name = dev-spoke
+
+[profile int-spoke]
+role_arn = arn:aws:iam::417738154227:role/xaccount-eks-ci
+source_profile = hub
+role_session_name = int-spoke
+
+[profile perf-spoke]
+role_arn = arn:aws:iam::132868707156:role/xaccount-eks-ci
+source_profile = hub
+role_session_name = perf-spoke
+
+
+[profile legacy-infra-spoke]
+role_arn = arn:aws:iam::407733091588:role/xaccount-eks-ci
+source_profile = hub
+role_session_name = legacy-infra-spoke
+
+## DE ##
+[profile de-hub-int-spoke]
+role_arn = arn:aws:iam::434798608807:role/xaccount-eks-ci
+source_profile = hub
+role_session_name = de-int-spoke
+
+[profile de-hub-int-spoke-s3]
+role_arn = arn:aws:iam::434798608807:role/xaccount-s3-ci
+source_profile = hub
+role_session_name = de-int-spoke
+
+[profile de-hub-prod-spoke]
+role_arn = arn:aws:iam::864022835446:role/xaccount-eks-ci
+source_profile = hub
+role_session_name = de-prod-spoke
+#####################################
+
+
+## DI ##
+[profile di-hub-dev-spoke]
+role_arn = arn:aws:iam::291500716131:role/xaccount-eks-ci
+source_profile = hub
+role_session_name = di-dev-spoke
+
+[profile di-hub-dev-spoke-s3]
+role_arn = arn:aws:iam::291500716131:role/xaccount-s3-ci
+source_profile = hub
+role_session_name = di-dev-spoke-s3
+
+[profile di-hub-prod-spoke-s3]
+role_arn = arn:aws:iam::204012647317:role/xaccount-s3-ci
+source_profile = hub
+role_session_name = di-dev-spoke-s3
+
+[profile di-hub-prod-spoke]
+role_arn = arn:aws:iam::204012647317:role/xaccount-eks-ci
+source_profile = hub
+role_session_name = di-prod-spoke
+#####################################
+
+
+[profile gamelift-hub]
+role_arn = arn:aws:iam::126252960572:role/xaccount-gamelift-ci
+web_identity_token_file = /var/run/secrets/eks.amazonaws.com/serviceaccount/token
+
+########### gamelift ##################
+[profile prod-spoke-gamelift]
+role_arn = arn:aws:iam::923799771136:role/xaccount-gamelift-ci
+source_profile = gamelift-hub
+role_session_name = prod-spoke-gamelift
+
+[profile dev-spoke-gamelift]
+role_arn = arn:aws:iam::702861675511:role/xaccount-gamelift-ci
+source_profile = gamelift-hub
+role_session_name = dev-spoke-gamelift
+
+[profile int-spoke-gamelift]
+role_arn = arn:aws:iam::417738154227:role/xaccount-gamelift-ci
+source_profile = gamelift-hub
+role_session_name = int-spoke-gamelift
+
+[profile perf-spoke-gamelift]
+role_arn = arn:aws:iam::132868707156:role/xaccount-gamelift-ci
+source_profile = gamelift-hub
+role_session_name = perf-spoke-gamelift
+
+[profile legacy-infra-spoke-gamelift]
+role_arn = arn:aws:iam::407733091588:role/xaccount-gamelift-ci
+source_profile = gamelift-hub
+role_session_name = legacy-infra-spoke-gamelift
+#####################################
+
+
+[profile jenkins-automation-client]
+role_arn = arn:aws:iam::126252960572:role/JenkinsAutomationClient
+web_identity_token_file = /var/run/secrets/eks.amazonaws.com/serviceaccount/token
+
+
+[profile legacy-infra-spoke-gl]
+role_arn = arn:aws:iam::407733091588:role/xaccount-gamelift-ci
+source_profile = hub
+role_session_name = legacy-infra-spoke-gl

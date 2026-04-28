@@ -1,0 +1,67 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "ovpn.fullname" . }}
+  namespace: {{ .Release.namespace }}
+  labels:
+    app.kubernetes.io/name: {{ include "ovpn.name" . }}
+    helm.sh/chart: {{ include "ovpn.chart" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+data:
+  openvpn.conf: |
+    server {{ .Values.ovpn.subnet }} 255.255.255.0
+    verb 0
+    key /etc/openvpn/pki/private/{{ .Values.cnName }}.key
+    ca /etc/openvpn/pki/ca.crt
+    cert /etc/openvpn/pki/issued/{{ .Values.cnName }}.crt
+    dh /etc/openvpn/pki/dh.pem
+    tls-auth /etc/openvpn/pki/ta.key
+    key-direction 0
+    keepalive 10 60
+    persist-key
+    persist-tun
+
+    proto {{ .Values.ovpn.protocol }}
+    # Rely on Docker to do port mapping, internally always 1194
+    port {{ .Values.service.internalPort }}
+    dev {{ .Values.service.interface }}
+    status /tmp/openvpn-status.log
+
+    user nobody
+    group nogroup
+    cipher {{ .Values.ovpn.cipher }}
+    auth {{ .Values.ovpn.digestAlgorithm }}
+    comp-lzo no
+
+    ### Route Configurations Below
+    {{ .Values.ovpn.routes }}
+
+    ### Push Configurations Below
+    push "dhcp-option DNS {{ .Values.ovpn.dnsServer }}"
+    push "comp-lzo no"
+  ovpn_env.sh: |
+    declare -x OVPN_AUTH={{ .Values.ovpn.digestAlgorithm }}
+    declare -x OVPN_CIPHER={{ .Values.ovpn.cipher }}
+    declare -x OVPN_CLIENT_TO_CLIENT=
+    declare -x OVPN_CN={{ .Values.cnName }}
+    declare -x OVPN_COMP_LZO=0
+    declare -x OVPN_DEFROUTE=1
+    declare -x OVPN_DEVICE=tun
+    declare -x OVPN_DEVICEN=0
+    declare -x OVPN_DISABLE_PUSH_BLOCK_DNS=1
+    declare -x OVPN_DNS=1
+    declare -x OVPN_DNS_SERVERS=([0]="{{ .Values.ovpn.dnsServer }}")
+    declare -x OVPN_ENV=/etc/openvpn/ovpn_env.sh
+    declare -x OVPN_EXTRA_CLIENT_CONFIG=()
+    declare -x OVPN_EXTRA_SERVER_CONFIG=()
+    declare -x OVPN_FRAGMENT=
+    declare -x OVPN_KEEPALIVE='10 60'
+    declare -x OVPN_MTU=
+    declare -x OVPN_NAT=0
+    declare -x OVPN_PORT={{ .Values.service.port }}
+    declare -x OVPN_PROTO={{ .Values.ovpn.protocol }}
+    declare -x OVPN_PUSH=()
+    declare -x OVPN_ROUTES=([0]={{ .Values.ovpn.subnet }}/{{ .Values.ovpn.mask }})
+    declare -x OVPN_SERVER={{ .Values.ovpn.subnet }}/{{ .Values.ovpn.mask }}
+    declare -x OVPN_SERVER_URL={{ .Values.ovpn.protocol }}://{{ .Values.externalHostname }}:{{ .Values.service.port }}

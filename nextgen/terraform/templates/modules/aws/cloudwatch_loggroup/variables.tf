@@ -1,0 +1,2 @@
+variable "retention" {}
+variable "name" {}

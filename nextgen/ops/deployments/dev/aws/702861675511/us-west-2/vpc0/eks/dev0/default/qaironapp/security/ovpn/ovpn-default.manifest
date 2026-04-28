@@ -1,0 +1,243 @@
+---
+# Source: ovpn/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ovpn-default
+  namespace: 
+  labels:
+    app.kubernetes.io/name: ovpn-default
+    helm.sh/chart: ovpn-0.2.1
+    app.kubernetes.io/instance: ovpn-default
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: ovpn-0.2.1
+    app.kubernetes.io/name: ovpn-default
+    app.kubernetes.io/instance: ovpn-default
+    app.kubernetes.io/version: "2.4"
+    version: "2.4"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::702861675511:role/ovpn-default20211014234537293300000002
+---
+# Source: ovpn/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ovpn-default
+  namespace: 
+  labels:
+    app.kubernetes.io/name: ovpn-default
+    helm.sh/chart: ovpn-0.2.1
+    app.kubernetes.io/instance: ovpn-default
+    app.kubernetes.io/managed-by: Helm
+data:
+  openvpn.conf: |
+    server 192.168.254.0 255.255.255.0
+    verb 0
+    key /etc/openvpn/pki/private/vpn.dev.qairon.com.key
+    ca /etc/openvpn/pki/ca.crt
+    cert /etc/openvpn/pki/issued/vpn.dev.qairon.com.crt
+    dh /etc/openvpn/pki/dh.pem
+    tls-auth /etc/openvpn/pki/ta.key
+    key-direction 0
+    keepalive 10 60
+    persist-key
+    persist-tun
+
+    proto tcp
+    # Rely on Docker to do port mapping, internally always 1194
+    port 1194
+    dev tun0
+    status /tmp/openvpn-status.log
+
+    user nobody
+    group nogroup
+    cipher AES-256-GCM
+    auth SHA384
+    comp-lzo no
+
+    ### Route Configurations Below
+    route 192.168.254.0 255.255.255.0
+
+
+    ### Push Configurations Below
+    push "dhcp-option DNS 172.20.0.10"
+    push "comp-lzo no"
+  ovpn_env.sh: |
+    declare -x OVPN_AUTH=SHA384
+    declare -x OVPN_CIPHER=AES-256-GCM
+    declare -x OVPN_CLIENT_TO_CLIENT=
+    declare -x OVPN_CN=vpn.dev.qairon.com
+    declare -x OVPN_COMP_LZO=0
+    declare -x OVPN_DEFROUTE=1
+    declare -x OVPN_DEVICE=tun
+    declare -x OVPN_DEVICEN=0
+    declare -x OVPN_DISABLE_PUSH_BLOCK_DNS=1
+    declare -x OVPN_DNS=1
+    declare -x OVPN_DNS_SERVERS=([0]="172.20.0.10")
+    declare -x OVPN_ENV=/etc/openvpn/ovpn_env.sh
+    declare -x OVPN_EXTRA_CLIENT_CONFIG=()
+    declare -x OVPN_EXTRA_SERVER_CONFIG=()
+    declare -x OVPN_FRAGMENT=
+    declare -x OVPN_KEEPALIVE='10 60'
+    declare -x OVPN_MTU=
+    declare -x OVPN_NAT=0
+    declare -x OVPN_PORT=31304
+    declare -x OVPN_PROTO=tcp
+    declare -x OVPN_PUSH=()
+    declare -x OVPN_ROUTES=([0]=192.168.254.0/24)
+    declare -x OVPN_SERVER=192.168.254.0/24
+    declare -x OVPN_SERVER_URL=tcp://vpn-gateway-gen2.qairon.com:31304
+---
+# Source: ovpn/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: ovpn-default
+  namespace: 
+  labels:
+    app.kubernetes.io/name: ovpn-default
+    helm.sh/chart: ovpn-0.2.1
+    app.kubernetes.io/instance: ovpn-default
+    app.kubernetes.io/managed-by: Helm
+    external-dns-zone-tier: public
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-additional-resource-tags: Name=qairon-security-ovpn-default
+    service.beta.kubernetes.io/aws-load-balancer-cross-zone-load-balancing-enabled: "true"
+    service.beta.kubernetes.io/aws-load-balancer-internal: "false"
+    service.beta.kubernetes.io/aws-load-balancer-name: qairon-security-ovpn-default
+    service.beta.kubernetes.io/aws-load-balancer-scheme: internet-facing
+    service.beta.kubernetes.io/aws-load-balancer-subnets: subnet-01fa8d0cecc3dae2d, subnet-05229cf43005d2988,
+      subnet-03749645f22f6886a, subnet-081e708a5eaaefef7
+    service.beta.kubernetes.io/aws-load-balancer-type: nlb
+spec:
+  ports:
+    - port: 31304
+      targetPort: openvpn
+      protocol: TCP
+      name: openvpn
+  selector:
+    app.kubernetes.io/name: ovpn-default
+    app.kubernetes.io/instance: ovpn-default
+  type: LoadBalancer
+---
+# Source: ovpn/templates/tests/test-connection.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "ovpn-default-test-connection"
+  namespace: 
+  labels:
+    helm.sh/chart: ovpn-0.2.1
+    app.kubernetes.io/name: ovpn-default
+    app.kubernetes.io/instance: ovpn-default
+    app.kubernetes.io/version: "2.4"
+    version: "2.4"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  containers:
+    - name: resolv-conf
+      image: busybox
+      command: ['cat']
+      args: ['/etc/resolv.conf']
+    - name: nc
+      image: busybox
+      command: ['nc']
+      args: ['-v', '-z', 'ovpn-default', '31304']
+  restartPolicy: Never
+---
+# Source: ovpn/templates/statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: ovpn-default
+  namespace: 
+  labels:
+    app.kubernetes.io/name: ovpn-default
+    helm.sh/chart: ovpn-0.2.1
+    app.kubernetes.io/instance: ovpn-default
+    app.kubernetes.io/managed-by: Helm
+spec:
+  serviceName: ovpn-default
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ovpn-default
+      app.kubernetes.io/instance: ovpn-default
+  volumeClaimTemplates:
+    - metadata:
+        name: ovpn-default
+      spec:
+        accessModes: [ "ReadWriteOnce" ]
+        storageClassName: "gp2"
+        resources:
+          requests:
+            storage: 8Gi
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ovpn-default
+        app.kubernetes.io/instance: ovpn-default
+      annotations:
+        cluster-autoscaler.kubernetes.io/safe-to-evict: "false"
+    spec:
+      serviceAccountName: ovpn-default
+      containers:
+        - image: "126252960572.dkr.ecr.us-west-2.amazonaws.com/ovpn:0.015"
+          imagePullPolicy: Always
+          name: ovpn
+          ports:
+            - containerPort: 1194
+              name: openvpn
+              protocol: TCP
+          securityContext:
+            capabilities:
+              add:
+                - NET_ADMIN
+          volumeMounts:
+            - name: ovpn-default
+              mountPath: /etc/openvpn
+            - name: ca-crt
+              mountPath: "/opt/cert"
+              readOnly: true
+            - name: openvpn-conf
+              mountPath: "/opt/openvpn"
+              readOnly: true
+          resources:
+            {}
+      nodeSelector:
+        tier: services
+      volumes:
+        - name: openvpn-conf
+          configMap:
+            name: ovpn-default
+            items:
+              - key: "openvpn.conf"
+                path: "openvpn.conf"
+              - key: "ovpn_env.sh"
+                path: "ovpn_env.sh"
+        - name: ca-crt
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: ovpn-deployment-aws-secrets
+---
+# Source: ovpn/templates/secrets.yaml
+apiVersion: secrets-store.csi.x-k8s.io/v1alpha1
+kind: SecretProviderClass
+metadata:
+  name: ovpn-deployment-aws-secrets
+spec:
+  provider: aws
+  parameters:
+    objects: |
+      - objectName: "ca.crt20211019224501090600000003"
+        objectType: "secretsmanager"
+        objectAlias: "ca-crt"
+      - objectName: "ca.key20211019224501090600000004"
+        objectType: "secretsmanager"
+        objectAlias: "ca-key"
+      - objectName: "ta.key20211020180645812300000001"
+        objectAlias: "ta-key"
+        objectType: "secretsmanager"
+

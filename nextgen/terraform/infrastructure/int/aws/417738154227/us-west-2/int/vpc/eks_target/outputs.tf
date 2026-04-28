@@ -1,0 +1,38 @@
+output "eks_node_sg" {
+
+  value = module.cluster.nodes_security_group_id
+}
+
+output "cluster_oidc_provider_arn" {
+  value = module.cluster.cluster_oidc_provider_arn
+}
+
+output "cluster_oidc_issuer_url" {
+  value = module.cluster.cluster_oidc_issuer_url
+}
+
+output "cluster_oidc_providers" {
+  value = module.cluster.cluster_oidc_provider
+}
+
+output "cluster_arn" {
+  value = module.cluster.cluster_arn
+}
+
+output "stack_security_group_ids" {
+  value = tomap({
+    for k, nodegroup in module.self-managed-nodegroup : k => nodegroup.security_group_id
+  })
+}
+
+output "workers_role_arns" {
+  value = tomap({
+     for k, nodegroup in module.self-managed-nodegroup : k => nodegroup.workers_role_arn
+  })
+}
+
+output "workers_role_names" {
+  value = tomap({
+    for k, nodegroup in module.self-managed-nodegroup : k => nodegroup.workers_role_name
+  })
+}

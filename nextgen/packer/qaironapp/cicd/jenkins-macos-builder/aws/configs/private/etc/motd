@@ -1,0 +1,12 @@
+
+
+    ┌───┬──┐   __|  __|_  )
+    │ ╷╭╯╷ │   _|  (     /
+    │  └╮  │  ___|\___|___|
+    │ ╰─┼╯ │  Amazon EC2
+    └───┴──┘  macOS Big Sur 11.6.1
+
+If you need to connect to this instance using VNC:
+ * change jenkins user password
+   sudo passwd jenkins
+ * connect to the instance using VNC

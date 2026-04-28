@@ -1,0 +1,75 @@
+{
+  "targets": {
+    "windows-editor": {
+      "type": "build",
+      "service": "qaironapp:astral:windows-editor"
+    },
+    "linux-server": {
+      "service": "qaironapp:astral:gameserver-linux",
+      "type": "build",
+      "depends": [
+        "windows-editor"
+      ]
+    },
+    "mac-editor": {
+      "type": "build",
+      "service": "qaironapp:astral:mac-editor"
+    },
+    "content-ingestion": {
+      "service": "qaironapp:astral:content-ingestion",
+      "type": "build",
+      "depends": [
+        "windows-editor"
+      ]
+    },
+    "bake-linux-server": {
+      "type": "bake",
+      "deployment": "dev:aws:702861675511:us-west-2:vpc0:gl_fleet:qairondev:qaironapp:astral:gameserver-linux:default",
+      "depends": [
+        "linux-server"
+      ]
+    },
+    "bake-content": {
+      "type": "bake",
+      "deployment": "dev:aws:702861675511:us-west-2:vpc0:rest-api:ingestion-manager:qaironapp:astral:content-ingestion:default",
+      "depends": [
+        "content-ingestion"
+      ]
+    },
+    "deploy-linux-server": {
+      "type": "deploy",
+      "depends": [
+        "bake-linux-server"
+      ]
+    },
+    "deploy-content": {
+      "type": "deploy",
+      "depends": [
+        "bake-content"
+      ]
+    },
+    "gamelift-fleet-completion": {
+      "type": "jenkins",
+      "jenkins_job": "CICD/gamelift-fleet-completion",
+      "job_parameters": {
+        "GAMELIFT_RELEASE_ID": "${context.services['qaironapp:astral:gameserver-linux'].release_id}"
+      },
+      "depends": [
+        "deploy-linux-server"
+      ]
+    },
+    "backtrace-upload": {
+      "type": "jenkins",
+      "jenkins_job": "CICD/backtrace-upload",
+      "job_parameters": {
+        "BUILD_ID": "${context.services['qaironapp:astral:gameserver-linux'].build_id}"
+      },
+      "depends": [
+        "deploy-linux-server"
+      ]
+    },
+    "wait-for-server": {
+      "depends": [ "gamelift-fleet-completion", "backtrace-upload" ]
+    }
+  }
+}

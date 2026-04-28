@@ -1,0 +1,43 @@
+apiVersion: karpenter.sh/v1alpha5
+kind: Provisioner
+metadata:
+  name: streaming
+spec:
+  requirements:
+    - key: karpenter.k8s.aws/instance-category
+      operator: In
+      values: [r]
+    - key: karpenter.k8s.aws/instance-generation
+      operator: Gt
+      values: ["2"]
+  providerRef:
+    name: streaming
+  ttlSecondsAfterEmpty: 60
+  taints:
+    - key: tier
+      value: streaming
+      effect: NoSchedule
+  labels:
+    tier: streaming
+  weight: 10
+---
+apiVersion: karpenter.k8s.aws/v1alpha1
+kind: AWSNodeTemplate
+metadata:
+  name: streaming
+spec:
+  instanceProfile: eks-prod0-nodegroup0-instance-profile
+  subnetSelector:
+    karpenter.sh/discovery: "True"
+  securityGroupSelector:
+    karpenter.sh/discovery: "True"
+  metadataOptions:
+    httpEndpoint: enabled # REQUIRED FOR STREAMING JOBS, OTHERWISE SPARK WOULDN'T BE ABLE TO USE AWS CREDENTIALS
+  # karpenter inside Name is mandatory, the karpenter role has a condition in IAM policy
+  blockDeviceMappings:
+    - deviceName: /dev/xvda
+      ebs:
+        volumeSize: 50Gi
+        volumeType: gp3
+  tags:
+    Name: "prod0-streaming-node-karpenter"

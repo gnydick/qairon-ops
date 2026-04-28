@@ -1,0 +1,73 @@
+apiVersion: "sparkoperator.k8s.io/v1beta2"
+kind: SparkApplication
+metadata:
+  name: {{ include "spark-streaming.fullname" . }}
+  labels:
+    {{- include "spark-streaming.labels" . | nindent 4 }}
+spec:
+  type: Scala
+  mode: cluster
+  image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+  imagePullPolicy: "{{ .Values.image.pullPolicy }}"
+  mainClass: "{{ required "Variable mainClass required" .Values.mainClass }}"
+  mainApplicationFile: "{{ .Values.mainApplicationFile }}"
+  sparkVersion: {{ .Values.spark.version }}
+  {{ if gt (len .Values.arguments) 0 }}
+  arguments:
+    {{  range .Values.arguments }}
+      - {{ . }}
+    {{- end }}
+  {{- end  }}
+  restartPolicy:
+    type: Always
+  sparkConf:
+    spark.hadoop.hive.metastore.uris: "{{ .Values.deploymentEnv.metastore }}"
+    spark.sql.warehouse.dir: "{{ .Values.deploymentEnv.warehouse }}"
+    spark.eventLog.dir: "{{ .Values.deploymentEnv.logs }}"
+    spark.sql.streaming.metricsEnabled: "true"
+    spark.metrics.conf:   "/etc/metrics/conf/metrics.properties"
+
+{{ .Values.sparkConf | toYaml | indent 4 }}
+  hadoopConf:
+{{ .Values.hadoopConf | toYaml | indent 4 }}
+  driver:
+    javaOptions: "-Dconfig.resource={{ .Values.deploymentEnv.name }}.conf"
+    serviceAccount: {{ .Values.serviceAccount.name }}
+    coreLimit: {{ .Values.driver.coreLimit }}
+    coreRequest: {{ .Values.driver.coreRequest }}
+    memory: {{ .Values.driver.memory }}
+    nodeSelector:
+{{- .Values.driver.nodeSelector | toYaml | nindent 6 }}
+    affinity:
+{{- .Values.driver.affinity | toYaml | nindent 6 }}
+    tolerations:
+{{- .Values.driver.tolerations | toYaml | nindent 6 }}
+    annotations:
+{{- .Values.driver.annotations | toYaml | nindent 6 }}
+    labels:
+      version: {{ .Values.spark.version | quote }}
+      {{- include "spark-streaming.labels" . | nindent 6 }}
+      app.kubernetes.io/role: driver
+  executor:
+    javaOptions: "-Dconfig.resource={{ .Values.deploymentEnv.name }}.conf"
+    coreLimit: {{ .Values.executor.coreLimit }}
+    coreRequest: {{ .Values.executor.coreRequest }}
+    serviceAccount: {{ .Values.serviceAccount.name }}
+    instances: {{ .Values.executor.instances }}
+    memory: {{ .Values.executor.memory }}
+    nodeSelector:
+{{- .Values.executor.nodeSelector | toYaml | nindent 6 }}
+    affinity:
+{{- .Values.executor.affinity | toYaml | nindent 6 }}
+    tolerations:
+{{- .Values.executor.tolerations | toYaml | nindent 6 }}
+    annotations:
+{{- .Values.executor.annotations | toYaml | nindent 6 }}
+    labels:
+      version: {{ .Values.spark.version | quote }}
+      {{- include "spark-streaming.labels" . | nindent 6 }}
+      app.kubernetes.io/role: executor
+  {{ if .Values.dynamicAllocation.enabled }}
+  dynamicAllocation:
+{{ .Values.dynamicAllocation | toYaml | indent 4 }}
+  {{- end  }}

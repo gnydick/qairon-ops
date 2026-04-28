@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: content-ingestion
+  namespace: qairon-cicd
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::702861675511:role/content-ingestion20220921200039625200000010

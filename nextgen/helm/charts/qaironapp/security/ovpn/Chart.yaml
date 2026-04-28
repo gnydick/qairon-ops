@@ -1,0 +1,10 @@
+apiVersion: v2
+appVersion: "2.4"
+description: Roll your own OpenVPN server
+home: https://github.com/suda/charts/personal-ovpn
+maintainers:
+- email: admin@suda.pl
+  name: suda
+name: ovpn
+type: application
+version: 0.2.1

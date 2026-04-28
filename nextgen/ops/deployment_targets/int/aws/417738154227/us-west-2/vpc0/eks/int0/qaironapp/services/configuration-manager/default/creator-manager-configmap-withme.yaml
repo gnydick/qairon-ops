@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: creator-manager-qairon
+  namespace: qairon-services
+  labels:
+    owned-by-microservice: configuration-manager
+    repo: property
+data:
+  creator-manager_qairon.yaml: |
+    creator_manager:
+      server_only:
+        perm:
+          210601:
+            property:
+              developer_account_whitelist: RfVsFmwwtlE-g7wvcvSEBw==,wY1KTReSb9t2vfu-255KQw==,fOStoXEUI7CKE8UK2oTUuA==,0weiH2EOVxy-Znd7pzi9Zg==,7jpVhP1D47SpauP4w-343g==,eNmueKEH3igOPuHFOO0pPg==,lEQXv08OHRzqnfjCvYSD-g==

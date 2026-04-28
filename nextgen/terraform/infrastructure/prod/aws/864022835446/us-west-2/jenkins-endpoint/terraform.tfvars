@@ -1,0 +1,10 @@
+org             = "imvu"
+dept            = "de"
+environment     = "prod"
+role            = "automation"
+config          = "default"
+region          = "us-west-2"
+provider_region = "us-west-2"
+tfstate_region = "us-west-2"
+
+service_name = "com.amazonaws.vpce.us-west-2.vpce-svc-0c98117c50acd432d"

@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "{{ include "ovpn.fullname" . }}-test-connection"
+  namespace: {{ .Release.namespace }}
+  labels:
+    {{- include "ovpn.labels" . | nindent 4 }}
+spec:
+  containers:
+    - name: resolv-conf
+      image: busybox
+      command: ['cat']
+      args: ['/etc/resolv.conf']
+    - name: nc
+      image: busybox
+      command: ['nc']
+      {{- if eq .Values.service.protocol "UDP" }}
+      args: ['-v', '-z', '-u', '{{ include "ovpn.fullname" . }}', '{{ .Values.service.port }}']
+      {{- else }}
+      args: ['-v', '-z', '{{ include "ovpn.fullname" . }}', '{{ .Values.service.port }}']
+      {{- end }}
+  restartPolicy: Never

@@ -1,0 +1,18 @@
+org             = "qairon"
+dept            = "services"
+environment     = "prod"
+role            = "billing"
+config          = "default"
+region          = "us-west-2"
+provider_region = "us-west-2"
+
+
+MultiAccountRoleName            = "Optimization-Data-Multi-Account-Role"
+CostAccountID             = "739000507367"
+IncludeTransitGatewayModule     = "yes"
+IncludeTAModule                 = "yes"
+IncludeRightsizingModule        = "yes"
+IncludeRDSUtilizationModule     = "yes"
+IncludeInventoryCollectorModule = "yes"
+IncludeECSChargebackModule      = "yes"
+IncludeBudgetsModule            = "yes"

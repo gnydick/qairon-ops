@@ -1,0 +1,11 @@
+variable "ip_address_type" {}
+variable "flow_logs_enabled" {}
+variable "flow_logs_s3_bucket" {}
+variable "ga_listener_ports" {}
+variable "ga_name" {}
+variable "ga_eg_weight" {}
+variable "ga_eg_lb_endpoint_id" {}
+variable "ga_list_protocol" {}
+variable "ga_list_client_affinity" {}
+variable "client_ip_preservation_enabled" {}
+variable "ga_eg_region" {}

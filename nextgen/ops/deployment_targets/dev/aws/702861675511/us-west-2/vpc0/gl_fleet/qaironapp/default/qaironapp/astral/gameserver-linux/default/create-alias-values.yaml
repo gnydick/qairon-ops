@@ -1,0 +1,9 @@
+######################################################
+# copied from legacy/sceptre/aws/varfiles/fleet-config/us-west-2/int-2/launch_values.yaml
+# GameLift default alias configuration
+####
+routing_strategy_type: "SIMPLE"
+message: "w00t! - alias"
+######################################################
+
+description: Alias

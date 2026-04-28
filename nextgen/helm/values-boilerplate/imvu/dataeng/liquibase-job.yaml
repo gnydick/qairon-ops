@@ -1,0 +1,59 @@
+# Default values for job.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+global:
+  environment: []
+
+
+liquibase:
+  job:
+    contexts: int
+    action: updateSQL
+    thrift_url: spark-thrift-server.spark-operator.svc
+    rollbackCountVal: 0
+## Job image
+image:
+  repository: ""
+  tag: ""
+  imagePullPolicy: Always
+
+command: ["/bin/sh","-c"]
+
+## Define env
+# env:
+
+## Job configurations
+backoffLimit: 0
+restartPolicy: Never
+
+# By default, fullname uses '{{ .Release.Name }}-{{ .Chart.Name }}'. This
+# overrides that and uses the given string instead.
+# fullnameOverride: "some-name"
+
+# This adds a prefix
+# fullnamePrefix: "pre-"
+# This appends a suffix
+# fullnameSuffix: "-suf"
+
+annotations: {}
+
+#environment:
+#  - name: VAR1
+#    value: value1
+#  - name: VAR2
+#    value: value2
+
+## define resources
+#resources:
+#  limits:
+#    cpu: 2
+#    memory: 2000Mi
+#  requests:
+#    cpu: 500m
+#    memory: 500Mi
+
+securityContext:
+  runAsUser:
+  runAsGroup:
+  fsGroup:

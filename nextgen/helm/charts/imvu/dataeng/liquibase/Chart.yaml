@@ -1,0 +1,6 @@
+apiVersion: v2
+name: liquibase
+description: A Helm chart for applying liquibase migrations via AWS EMR cluster
+type: application
+appVersion: "%--app-version--%"
+version: "%--version--%"

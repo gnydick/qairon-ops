@@ -1,0 +1,12 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="ghost-proxy/Dockerfile" type="docker-deploy" factoryName="dockerfile" server-name="Docker">
+    <deployment type="dockerfile">
+      <settings>
+        <option name="imageTag" value="126252960572.dkr.ecr.us-west-2.amazonaws.com/ghost-proxy:0.002" />
+        <option name="containerName" value="" />
+        <option name="sourceFilePath" value="nextgen/docker/defs/ghost-proxy/Dockerfile" />
+      </settings>
+    </deployment>
+    <method v="2" />
+  </configuration>
+</component>

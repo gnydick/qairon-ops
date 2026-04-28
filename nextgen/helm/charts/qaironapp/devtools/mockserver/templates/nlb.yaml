@@ -1,0 +1,29 @@
+{{- if .Values.nlb.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "mockserver.fullname" . }}-nlb
+  labels:
+    app: {{ template "mockserver.name" . }}
+    chart: {{ template "mockserver.chart" . }}
+    release: {{ .Release.Name }}
+    heritage: {{ .Release.Service }}
+    external-dns-zone-tier: private
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-additional-resource-tags: Name={{ include "mockserver.fullname" . }}-nlb
+    service.beta.kubernetes.io/aws-load-balancer-type: "nlb"
+    service.beta.kubernetes.io/aws-load-balancer-internal: "true"
+{{- if .Values.nlb.annotations }}
+{{ toYaml .Values.nlb.annotations | indent 4 }}
+  {{- end }}
+spec:
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 1080
+      protocol: TCP
+  type: LoadBalancer
+  selector:
+    app: {{ template "mockserver.name" . }}
+    release: {{ .Release.Name }}
+{{- end }}

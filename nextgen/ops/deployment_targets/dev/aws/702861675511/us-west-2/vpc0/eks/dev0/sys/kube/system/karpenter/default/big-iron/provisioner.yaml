@@ -1,0 +1,37 @@
+apiVersion: karpenter.sh/v1alpha5
+kind: Provisioner
+metadata:
+  name: big-iron
+spec:
+  requirements:
+    - key: karpenter.k8s.aws/instance-category
+      operator: In
+      values: [m, r]
+    - key: karpenter.k8s.aws/instance-generation
+      operator: Gt
+      values: ["2"]
+  providerRef:
+    name: big-iron
+  ttlSecondsAfterEmpty: 60
+  labels:
+    tier: big-iron
+  weight: 9
+---
+apiVersion: karpenter.k8s.aws/v1alpha1
+kind: AWSNodeTemplate
+metadata:
+  name: big-iron
+spec:
+  instanceProfile: eks-dev0-nodegroup0-instance-profile
+  subnetSelector:
+    karpenter.sh/discovery: "True"
+  securityGroupSelector:
+    karpenter.sh/discovery: "True"
+  blockDeviceMappings:
+    - deviceName: /dev/xvda
+      ebs:
+        volumeSize: 100Gi
+        volumeType: gp3
+  tags:
+    # karpenter inside Name is mandatory, the karpenter role has a condition in IAM policy
+    Name: "dev0-big-iron-node-karpenter"

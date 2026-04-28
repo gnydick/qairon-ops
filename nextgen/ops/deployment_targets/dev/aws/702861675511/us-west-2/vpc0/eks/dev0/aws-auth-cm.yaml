@@ -1,0 +1,39 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aws-auth
+  namespace: kube-system
+data:
+  mapRoles: |
+    - rolearn: arn:aws:iam::702861675511:role/eks-dev0-nodegroup0-node-role
+      username: system:node:{{EC2PrivateDNSName}}
+      groups:
+        - system:bootstrappers
+        - system:nodes
+    - rolearn: arn:aws:iam::702861675511:role/eks-dev0-jenkins0-node-role
+      username: system:node:{{EC2PrivateDNSName}}
+      groups:
+        - system:bootstrappers
+        - system:nodes
+    - rolearn: arn:aws:iam::702861675511:role/eks-dev0-big-iron0-node-role
+      username: system:node:{{EC2PrivateDNSName}}
+      groups:
+        - system:bootstrappers
+        - system:nodes
+    - rolearn: arn:aws:iam::702861675511:role/node-role-fiq-poc-20230418105026444400000002
+      username: system:node:{{EC2PrivateDNSName}}
+      groups:
+        - system:bootstrappers
+        - system:nodes
+    - rolearn: arn:aws:iam::702861675511:role/xaccount-eks-ci
+      username: hub-jenkins-infra0
+      groups:
+        - system:masters
+    - rolearn: arn:aws:iam::702861675511:role/mock-hub-eks-ci
+      username: mock-hub-jenkins-dev0
+      groups:
+        - system:masters
+    - rolearn: arn:aws:iam::702861675511:role/AWSReservedSSO_AWSPowerUserAccess_a2549aea97ff162a
+      username: aws-power-users:{{SessionName}}
+      groups:
+        - system:masters

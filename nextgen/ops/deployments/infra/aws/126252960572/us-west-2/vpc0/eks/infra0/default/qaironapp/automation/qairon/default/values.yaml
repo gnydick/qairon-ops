@@ -1,0 +1,82 @@
+# Default values for qairon.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+replicaCount: 4
+
+image:
+  repository: %--repo--%
+  tag: %--tag--%
+  pullPolicy: Always
+
+nameOverride: ""
+fullnameOverride: ""
+
+service:
+  type: ClusterIP
+  port: 5001
+  name: qairon
+
+env:
+  user: qairon
+  passwd: qairon
+  db: qairon-infra0-green.cluster-cnyml3tlkmcj.us-west-2.rds.amazonaws.com
+#  sqlalchemy_track_modifications: any_value_to_enable
+#  sqlalchemy_record_queries: any_value_to_enable
+#  sqlalchemy_echo: any_value_to_enable
+#  flask_debug: any_value_to_enable
+
+environment: infra
+
+ingress:
+#  acm_arn: "arn:aws:acm:us-east-1:707026380822:certificate/666bff45-376c-4cf0-ba3c-21a421c7d81b"
+  enabled: false
+  ingressClassName: alb
+  annotations:
+    "alb.ingress.kubernetes.io/certificate-arn": "arn:aws:acm:us-west-2:126252960572:certificate/f6b92140-1db0-40a6-bc6c-01a4105c54b2"
+    "alb.ingress.kubernetes.io/subnets": "subnet-0348b18612589a251,subnet-068ab459c3520f0f7,subnet-0e36b54765a4eb86d,subnet-00ce4a48af96b7a99"
+    "alb.ingress.kubernetes.io/scheme": internal
+  hosts:
+  - host: "qairon.infra.qairon.com"
+    paths: ['/*']
+
+resources:
+  # We usually recommend not to specify default resources and to leave this as a conscious
+  # choice for the user. This also increases chances charts run on environments with little
+  # resources, such as Minikube. If you do want to specify resources, uncomment the following
+  # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
+  limits:
+    cpu: 4000m
+    memory: 8Gi
+  requests:
+    cpu: 1000m
+    memory: 4Gi
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+qairon:
+  endpoint: "https://qairon.infra.qairon.com"
+
+podAnnotations:
+  "karpenter.sh/do-not-evict": "true"
+
+# TODO replace and bake in from secrets manager: arn:aws:secretsmanager:us-west-2:126252960572:secret:session_key20230814184144965000000002-jUU6KH
+session_key: "UANkph3TvC2tPeVBNYDGs3MmuJG44ZqwMxrpXPkmyBeY"
+
+nlb:
+  enabled: true
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-internal: "true"
+    service.beta.kubernetes.io/aws-load-balancer-additional-resource-tags: "Name=qairon-default-nlb"
+    service.beta.kubernetes.io/aws-load-balancer-type: external
+    service.beta.kubernetes.io/aws-load-balancer-nlb-target-type: ip
+    service.beta.kubernetes.io/aws-load-balancer-scheme: internal
+    service.beta.kubernetes.io/aws-load-balancer-subnets: "subnet-0f9d9a310843ad8f3, subnet-0957ddd54a5f18a49, subnet-011ea7d41e21a7ff5, subnet-0b7367378adb1d73d"
+    external-dns.alpha.kubernetes.io/hostname: "qairon.infra.qairon.com"
+    service.beta.kubernetes.io/aws-load-balancer-ssl-cert: "arn:aws:acm:us-west-2:126252960572:certificate/f6b92140-1db0-40a6-bc6c-01a4105c54b2"
+    service.beta.kubernetes.io/aws-load-balancer-ssl-ports: "443"
+

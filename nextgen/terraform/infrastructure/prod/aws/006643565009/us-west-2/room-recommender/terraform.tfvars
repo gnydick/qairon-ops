@@ -1,0 +1,8 @@
+environment     = "prod"
+config          = "default"
+org             = "imvu"
+dept            = "di"
+role            = "automation"
+region          = "us-west-2"
+provider_region = "us-west-2"
+tfstate_region = "us-west-2"

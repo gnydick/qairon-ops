@@ -1,0 +1,1 @@
+../../../../../templates/modules/gcp/data/global.tf

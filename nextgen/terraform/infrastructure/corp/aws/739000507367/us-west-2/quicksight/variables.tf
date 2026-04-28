@@ -1,0 +1,9 @@
+variable "CostAccountID" {}
+variable "MultiAccountRoleName" {}
+variable "IncludeTAModule" {}
+variable "IncludeRightsizingModule" {}
+variable "IncludeInventoryCollectorModule" {}
+variable "IncludeECSChargebackModule" {}
+variable "IncludeRDSUtilizationModule" {}
+variable "IncludeBudgetsModule" {}
+variable "IncludeTransitGatewayModule" {}

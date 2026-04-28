@@ -1,0 +1,33 @@
+variable "allocated_storage" {}
+variable "allow_major_version_upgrade" {}
+variable "auto_minor_version_upgrade" {}
+variable "backup_retention_period" {}
+variable "backup_window" {}
+variable "copy_tags_to_snapshot" {}
+variable "db_parameters_family" {}
+variable "db_parameters_group" {}
+variable "delete_automated_backups" {}
+variable "deletion_protection" {}
+variable "engine" {}
+variable "engine_version" {}
+variable "final_snapshot_identifier_prefix" {}
+variable "iam_database_authentication_enabled" {}
+
+variable "instance_class" {}
+variable "max_allocated_storage" {}
+
+variable "performance_insights_enabled" {}
+variable "performance_insights_retention_period" {}
+variable "port" {}
+variable "publicly_accessible" {}
+variable "rds_instance_root_username" {}
+variable "skip_final_snapshot" {}
+variable "storage_type" {}
+variable "tags" {}
+variable "username" {}
+variable "tfstate_region" {}
+variable "default_parameter_group" {}
+variable "multi_az" {}
+variable "ec2_autoscaling_role_permissions_boundary" {}
+variable "ec2_role_permissions_boundary" {}
+variable "emr_role_permissions_boundary" {}

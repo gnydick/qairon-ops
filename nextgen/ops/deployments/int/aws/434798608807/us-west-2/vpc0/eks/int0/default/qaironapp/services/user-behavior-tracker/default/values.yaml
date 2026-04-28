@@ -1,0 +1,130 @@
+# Docker image for pod
+image:
+  repository: %--repo--%
+  pullPolicy: IfNotPresent
+  tag: %--tag--%
+
+integrationTest:
+  repository: %--integration-test-repo--%
+  pullPolicy: IfNotPresent
+  tag: %--integration-test-tag--%
+
+replicaCount: 2
+
+imagePullSecrets: []
+nameOverride: "user-behavior-tracker"
+fullnameOverride: "user-behavior-tracker"
+
+environment: ""
+
+nodeSelector:
+  tier: vpcpeered-services
+
+podAnnotations:
+  "karpenter.sh/do-not-evict": "true"
+
+##########################
+# POD Autoscaler
+##########################
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 80
+  # targetMemoryUtilizationPercentage: 80
+
+# Update strategy
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 1
+    maxUnavailable: 1
+
+# Container startup command
+command:
+  - "/bin/bash"
+  - "-c"
+  - "./start.sh $(JVM_ARGS) -Dlogging.level.com.qairon.userbehaviortracker=DEBUG"
+
+# Environment variables for pod
+env:
+  - name: JVM_ARGS
+    value: "-Xmx1000m -Xms1000m"
+  - name: BIGQUERY_DATASET_NAME
+    value: ubt_int
+  - name: KAFKA_BOOTSTRAP_SERVERS
+    value: "kafka1.data-int.imvu.com:9092,kafka2.data-int.imvu.com:9092,kafka3.data-int.imvu.com:9092,kafka4.data-int.imvu.com:9092,kafka5.data-int.imvu.com:9092"
+  - name: IMVU_TAXONOMY_KAFKA_ENABLED
+    value: "true"
+
+# Pod resources
+resources:
+  requests:
+    cpu: "250m"
+    memory: "2048Mi"
+  limits:
+    # cpu: no limits
+    memory: "4096Mi"
+
+# livenessProbe configuration
+livenessProbe:
+  httpGet:
+    path: /health/v1/lively
+    port: 8080
+  initialDelaySeconds: 40
+  periodSeconds: 10
+  failureThreshold: 10
+
+# livenessProbe configuration
+readinessProbe:
+  httpGet:
+    path: /health/v1/ready
+    port: 8080
+  initialDelaySeconds: 20
+  periodSeconds: 10
+  failureThreshold: 2
+
+# Container ports
+containerPorts:
+  - containerPort: 8080
+  - containerPort: 8081
+
+# k8s Service
+service:
+  # k8s Service type
+  type: ClusterIP
+  # k8s Service ports (If you adding new ports make sure that you set them in "containerPorts" too)
+  ports:
+    - port: 8080
+      targetPort: 8080
+      name: http-rest
+    - port: 8081
+      targetPort: 8081
+      name: grpc
+
+# K8s ServiceAccount for pod
+serviceAccount:
+  create: true
+  name: user-behavior-tracker-default
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::434798608807:role/UserBehaviorTracker20230630215447224000000003
+
+podSecurityContext:
+  fsGroup: 65534
+
+secrets: |
+%--secrets--%
+
+labels:
+  env: int
+  provider: aws
+  account: "434798608807"
+  region: us-west-2
+  partition: vpc0
+  deployment_target_type: eks
+  deployment_target_name: int0
+  application: qairon
+  stack: services
+  service: user-behavior-tracker
+  deployment_tag: default

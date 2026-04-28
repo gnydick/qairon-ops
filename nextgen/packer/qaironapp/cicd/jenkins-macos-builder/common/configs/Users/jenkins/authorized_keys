@@ -1,0 +1,2 @@
+# private key is in aws secretsmanager
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEEJ0FkKm/5NF6dfEndD7AbrWmh4uKvTkdsMdAviyxDD jenkins@mac-fleet

@@ -1,0 +1,1 @@
+../../../../../../../../nextgen/terraform/templates/modules/aws/data/global.tf

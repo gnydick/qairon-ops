@@ -1,0 +1,1 @@
+../../../../../../../../../../../../../../templates/modules/aws/data/remote-statev2/windows-builder.tf

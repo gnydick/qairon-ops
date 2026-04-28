@@ -1,0 +1,92 @@
+{
+  "agent": {
+    "metrics_collection_interval": 10,
+    "logfile": "/opt/aws/amazon-cloudwatch-agent/logs/amazon-cloudwatch-agent.log",
+    "credentials": {
+      "role_arn": "arn:aws:iam::407733091588:role/GameLiftServiceRole-qairondev"
+    }
+  },
+  "metrics": {
+    "namespace": "AstralGameInstance",
+    "metrics_collected": {
+      "collectd": {
+        "metrics_aggregation_interval": 60
+      },
+      "cpu": {
+        "measurement": [
+          "cpu_usage_active",
+          "cpu_usage_idle",
+          "cpu_usage_iowait",
+          "cpu_usage_user",
+          "cpu_usage_system"
+        ],
+        "metrics_collection_interval": 1,
+        "totalcpu": true
+      },
+      "diskio": {
+        "measurement": [
+          "io_time",
+          "write_bytes",
+          "read_bytes",
+          "writes",
+          "reads"
+        ],
+        "metrics_collection_interval": 1
+      },
+      "mem": {
+        "measurement": [
+          "mem_used_percent"
+        ],
+        "metrics_collection_interval": 10
+      },
+      "net": {
+        "measurement": [
+          "net_bytes_recv",
+          "net_bytes_sent",
+          "net_packets_recv",
+          "net_packets_sent"
+        ],
+        "metrics_collection_interval": 10
+      },
+      "netstat": {
+        "measurement": [
+          "tcp_established",
+          "tcp_time_wait",
+          "netstat_udp_socket"
+        ],
+        "metrics_collection_interval": 10
+      }
+    }
+  },
+  "logs": {
+    "metrics_collected": {
+      "emf": {}
+    },
+    "logs_collected": {
+      "files": {
+        "collect_list": [
+					{
+						"file_path": "/local/game/astral/Saved/Logs/MetricsLog-*-*.log",
+						"log_group_name": "qairon.astral.game-server",
+						"log_stream_name": "qairondev/metrics/{instance_id}",
+						"timezone": "UTC"
+					},
+					{
+						"file_path": "/local/game/astral/Saved/Logs/astral_server-*.log",
+						"log_group_name": "qairon.astral.game-server",
+						"log_stream_name": "qairondev/server/{instance_id}",
+						"publish_multi_logs": true,
+						"timezone": "UTC"
+					},
+					{
+						"file_path": "/local/game/astral/Saved/Logs/startup_*.log",
+						"log_group_name": "qairon.astral.game-server",
+						"log_stream_name": "qairondev/startup/{instance_id}",
+						"publish_multi_logs": true,
+						"timezone": "UTC"
+					}
+        ]
+      }
+    }
+  }
+}

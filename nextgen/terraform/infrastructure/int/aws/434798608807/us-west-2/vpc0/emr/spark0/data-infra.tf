@@ -1,0 +1,1 @@
+../../../../../../../../templates/modules/aws/data/infra.tf

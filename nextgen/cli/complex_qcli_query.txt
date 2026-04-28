@@ -1,0 +1,34 @@
+[
+  {
+    "name": "deployment_target_type_id",
+    "op": "eq",
+    "val": "eks"
+  },
+  {
+    "and": [
+      {
+        "name": "partition",
+        "op": "has",
+        "val": {
+          "name": "region",
+          "op": "has",
+          "val": {
+            "name": "provider",
+            "op": "has",
+            "val": {
+              "name": "environment_id",
+              "op": "in",
+              "val": [
+                "infra%",
+                "prod%",
+                "perf%",
+                "dev%",
+                "int%"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+]

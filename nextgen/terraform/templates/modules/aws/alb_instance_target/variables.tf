@@ -1,0 +1,13 @@
+variable "vpc_id" {}
+variable "listener_name" {}
+variable "instance_id" {}
+variable "alb_arn" {}
+variable "cert_arn" {}
+variable "target_port" {}
+variable "exposed_port" {}
+variable "app" {}
+variable "health_check_matcher" {}
+variable "health_check_path" {}
+variable "targetgroup_name" {}
+variable "listener_protocol" {}
+variable "target_protocol" {}

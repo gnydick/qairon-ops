@@ -1,0 +1,12 @@
+tfstate_region  = "us-west-2"
+org             = "imvu"
+dept            = "data-insight"
+environment     = "prod"
+config          = "default"
+region          = "us-west-2"
+provider_region = "us-west-2"
+role            = "automation"
+tfstate_region = "us-west-2"
+
+zone_id = "Z03078852HZQ9URSMWTU6"
+service_name = "com.amazonaws.vpce.us-west-2.vpce-svc-0c98117c50acd432d"

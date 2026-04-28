@@ -1,0 +1,19 @@
+{{- if .Values.monitoring.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "spark-streaming.fullname" . }}-alerts
+  labels:
+    {{- include "spark-streaming.labels" . | nindent 4 }}
+spec:
+  groups:
+  - name: {{ .Release.Name }}_alerts
+    rules:
+    - alert: {{ include "spark-streaming.fullname" . }}_not_running
+      expr: absent(kube_pod_container_status_running{namespace="{{ .Release.Namespace }}",pod="{{ include "spark-streaming.fullname" . }}-driver"}) == 1 or kube_pod_container_status_running{namespace="{{ .Release.Namespace }}",pod="{{ include "spark-streaming.fullname" . }}-driver"} != 1
+      for: 5m
+      labels:
+        severity: page
+      annotations:
+        summary: "{{ .Release.Name }} not running"
+{{- end }}

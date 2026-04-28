@@ -1,0 +1,26 @@
+{{- if .Values.nlb.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "p4proxy.fullname" . }}-nlb
+  labels:
+    app.kubernetes.io/name: {{ include "p4proxy.fullname" . }}
+    helm.sh/chart: {{ include "p4proxy.fullname" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+    external-dns-zone-tier: private
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-additional-resource-tags: Name={{ include "p4proxy.fullname" . }}-nlb
+{{- if .Values.nlb.annotations }}
+{{ toYaml .Values.nlb.annotations | indent 4 }}
+  {{- end }}
+spec:
+  ports:
+  - name: p4
+    port: 1666
+    targetPort: 1999
+    protocol: TCP
+  type: LoadBalancer
+  selector:
+    {{- include "p4proxy.selectorLabels" . | nindent 4 }}
+{{- end }}

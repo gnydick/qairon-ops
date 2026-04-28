@@ -1,0 +1,21 @@
+org             = "imvu"
+dept            = "di"
+environment     = "prod"
+role            = "automation"
+config          = "default"
+region          = "us-west-2"
+provider_region = "us-west-2"
+
+execution_class = "STANDARD"
+glue_version = "4.0"
+job_name = "veteran"
+max_retries = 0
+number_of_workers = 2
+timeout = 2880
+worker_type = "G.1X"
+command = "main.py"
+bookmark_option = "job-bookmark-disable"
+additional_python_modules = "dynamodb_json,boto3,botocore,cramjam,dynamodb-json,fastparquet,fsspec,jmespath,lorem,numpy,packaging,pandas,py4j,pyspark,python-dateutil,pytz,s3transfer,simplejson,six,tzdata,urllib3"
+glue_type = "glueetl"
+jobs = ["rookie","veteran", "parquet-file-conversion"]
+tfstate_region = "us-west-2"

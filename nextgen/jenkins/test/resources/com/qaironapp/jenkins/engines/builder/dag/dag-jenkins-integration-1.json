@@ -1,0 +1,33 @@
+{
+  "targets": {
+    "leaf1": {
+      "type":"jenkins",
+      "jenkins_job":"mwebb/sleepr",
+      "job_parameters": {
+        "SLEEP_DURATION":"10"
+      }
+    },
+
+    "leaf2": {
+      "type":"jenkins",
+      "jenkins_job":"mwebb/sleepr",
+      "job_parameters": {
+        "SLEEP_DURATION":"15"
+      }
+    },
+
+    "leaf3": {
+      "type":"jenkins",
+      "jenkins_job":"mwebb/sleepr",
+      "job_parameters": {
+        "SLEEP_DURATION":"30"
+      }
+    },
+
+
+    "all": {
+      "depends": [ "leaf1", "leaf2", "leaf3" ]
+    }
+
+  }
+}

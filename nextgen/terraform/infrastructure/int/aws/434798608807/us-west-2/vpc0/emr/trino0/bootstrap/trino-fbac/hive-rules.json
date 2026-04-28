@@ -1,0 +1,111 @@
+{
+    "schemas": [
+        {
+            "user": "admin",
+            "schema": ".*",
+            "owner": true
+        },
+        {
+            "user": "data_eng",
+            "schema": ".*",
+            "owner": true
+        }
+    ],
+    "tables": [
+        {
+            "user": "admin",
+            "privileges": [
+                "SELECT",
+                "INSERT",
+                "DELETE",
+                "OWNERSHIP"
+            ]
+        },
+        {
+            "schema": "default",
+            "table": ".*",
+            "privileges": [
+                "SELECT"
+            ]
+        },
+        {
+            "user": "data_analyst",
+            "schema": "analysts_tables",
+            "table": ".*",
+            "privileges": [
+                "SELECT",
+                "INSERT",
+                "DELETE",
+                "OWNERSHIP"
+            ]
+        },
+        {
+            "user": "data_analyst",
+            "schema": "(di_activity|di_adhoc|di_catalog|di_chat|di_combo|di_data_events_etl|di_marketing|di_metajuice|di_premium_products|di_revenue|di_royalty_program|di_service_events_etl|di_taxonomy_events_etl|di_ui_events_etl|di_user_behavior)",
+            "table": ".*",
+            "privileges": [
+                "SELECT",
+                "INSERT",
+                "DELETE",
+                "OWNERSHIP"
+            ]
+        },
+        {
+            "user": "data_analyst",
+            "schema": "(ksen|ksodhi|pjasti|rkumar|rzhao|spatra|sjayasankar|hfeng|rshankar|jmohanty|spaul)",
+            "table": ".*",
+            "privileges": [
+                "SELECT",
+                "INSERT",
+                "DELETE",
+                "OWNERSHIP"
+            ]
+        },
+        {
+            "user": "data_eng",
+            "privileges": [
+                "SELECT",
+                "INSERT",
+                "DELETE",
+                "OWNERSHIP"
+            ]
+        },
+        {
+            "user": "tableau",
+            "privileges": [
+                "SELECT"
+            ]
+        },
+        {
+            "user": "data_analyst",
+            "privileges": [
+                "SELECT"
+            ]
+        },
+        {
+            "user": "data_miner",
+            "schema": "wm_data",
+            "table": ".*",
+            "privileges": [
+                "SELECT",
+                "INSERT",
+                "DELETE",
+                "OWNERSHIP"
+            ]
+        },
+        {
+            "user": "data_miner",
+            "privileges": [
+                "SELECT"
+            ]
+        },
+        {
+            "user": "web_engineer",
+            "schema": "events_etl",
+            "table": "soma_taxonomy_.*",
+            "privileges": [
+                "SELECT"
+            ]
+        }
+    ]
+}

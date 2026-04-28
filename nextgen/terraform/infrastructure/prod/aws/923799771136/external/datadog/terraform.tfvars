@@ -1,0 +1,8 @@
+org = "qairon"
+dept = "services"
+environment = "int"
+role = "monitoring"
+config = "default"
+region = "us-west-2"
+provider_region = "us-west-2"
+datadog_aws_integration_external_id = "c1ebf3d51b8941ffb42b69ea0a98682a"

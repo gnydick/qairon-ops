@@ -1,0 +1,31 @@
+######################################################
+# copied from
+# legacy/sceptre/aws/varfiles/fleet-config/us-west-2/int-2/launch_values.yaml
+# GameLift fleet configuration
+####
+fleet_type: "ON_DEMAND"
+new_game_sessions_per_creator: 10
+policy_period_in_minutes: 60
+max_size: "5"
+min_size: "1"
+new_game_session_protection_policy: "FullProtection"
+ec2_instance_type: "m5.large"
+instance_count: "1"
+instance_role_arn: "arn:aws:iam::923799771136:role/GameLiftServiceRole-qairon20230117222136869700000001"
+server_processes: "9"
+######################################################
+
+######################################################
+# configs copied from
+# legacy/sceptre/aws/templates/int-2/gamelift-fleet.yaml
+######################################################
+description: "qairon Game Server Fleet"
+EC2InboundPermissions:
+  - FromPort: 7777
+    ToPort: 7788
+    IpRange: 0.0.0.0/0
+    Protocol: TCP
+  - FromPort: 7777
+    ToPort: 7788
+    IpRange: 0.0.0.0/0
+    Protocol: UDP

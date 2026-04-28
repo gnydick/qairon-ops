@@ -1,0 +1,11 @@
+{
+  "targets": {
+    "a-jenkins-job": {
+      "type": "jenkins",
+      "jenkins_job": "CICD/gamelift-fleet-completion",
+      "job_parameters": {
+        "GAMELIFT_RELEASE_ID": "some-default-value"
+      }
+    }
+  }
+}

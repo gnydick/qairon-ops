@@ -1,0 +1,37 @@
+apiVersion: karpenter.sh/v1alpha5
+kind: Provisioner
+metadata:
+  name: services
+spec:
+  requirements:
+    - key: karpenter.k8s.aws/instance-category
+      operator: In
+      values: [m, r]
+    - key: karpenter.k8s.aws/instance-generation
+      operator: Gt
+      values: ["2"]
+  providerRef:
+    name: services
+  ttlSecondsAfterEmpty: 60
+  labels:
+    tier: services
+  weight: 10
+---
+apiVersion: karpenter.k8s.aws/v1alpha1
+kind: AWSNodeTemplate
+metadata:
+  name: services
+spec:
+  instanceProfile: eks-dev0-nodegroup0-instance-profile
+  subnetSelector:
+    karpenter.sh/discovery: "True"
+  securityGroupSelector:
+    karpenter.sh/discovery: "True"
+  # karpenter inside Name is mandatory, the karpenter role has a condition in IAM policy
+  blockDeviceMappings:
+    - deviceName: /dev/xvda
+      ebs:
+        volumeSize: 300Gi
+        volumeType: gp3
+  tags:
+    Name: "dev0-services-node-karpenter"

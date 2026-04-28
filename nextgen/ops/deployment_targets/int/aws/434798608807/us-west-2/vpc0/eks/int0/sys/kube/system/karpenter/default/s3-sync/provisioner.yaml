@@ -1,0 +1,39 @@
+apiVersion: karpenter.sh/v1alpha5
+kind: Provisioner
+metadata:
+  name: s3-sync
+spec:
+  requirements:
+    - key: karpenter.k8s.aws/instance-size
+      operator: In
+      values: ["12xlarge", "8xlarge"]
+    - key: karpenter.k8s.aws/instance-category
+      operator: In
+      values: [m]
+    - key: karpenter.k8s.aws/instance-generation
+      operator: Gt
+      values: ["3"]
+  providerRef:
+    name: s3-sync
+  ttlSecondsAfterEmpty: 60
+  labels:
+    tier: s3-sync
+---
+apiVersion: karpenter.k8s.aws/v1alpha1
+kind: AWSNodeTemplate
+metadata:
+  name: s3-sync
+spec:
+  instanceProfile: eks-int0-nodegroup0-instance-profile
+  subnetSelector:
+    karpenter.sh/discovery: "True"
+  securityGroupSelector:
+    karpenter.sh/discovery: "True"
+  # karpenter inside Name is mandatory, the karpenter role has a condition in IAM policy
+  blockDeviceMappings:
+    - deviceName: /dev/xvda
+      ebs:
+        volumeSize: 100Gi
+        volumeType: gp3
+  tags:
+    Name: "int0-s3-sync-node-karpenter"

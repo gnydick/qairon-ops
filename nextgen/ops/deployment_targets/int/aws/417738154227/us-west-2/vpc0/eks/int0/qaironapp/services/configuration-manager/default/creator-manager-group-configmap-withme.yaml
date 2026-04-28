@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: creator-manager-group-qairon
+  namespace: qairon-services
+  labels:
+    owned-by-microservice: configuration-manager
+    repo: group
+data:
+  creator-manager-group_qairon.json: |
+    {
+      "groups": [
+        {
+          "name": "CreatorManagerGroupConfig",
+          "expression": "'creator-manager' == #context['microservice']",
+          "expressionLanguage": "SPEL",
+          "propertyRegex": "^creator_manager.*server.*$"
+        }
+      ]
+    }

@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "liquibase.fullname" . }}-properties
+  namespace: {{ .Release.namespace }}
+  labels:
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+data:
+  liquibase.properties: |
+    logLevel=INFO
+    username=hadoop
+    parameter.s3FS=s3://
+    parameter.s3aFS=s3a://
+    {{- range $key, $val := .Values.liquibase.parameters }}
+    parameter.{{ $key }}={{ $val }}
+    {{- end}}

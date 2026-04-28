@@ -1,0 +1,8 @@
+org             = "imvu"
+dept            = "de"
+environment     = "prod"
+role            = "etl"
+config          = "default"
+region          = "us-west-2"
+provider_region = "us-west-2"
+tfstate_region = "us-west-2"

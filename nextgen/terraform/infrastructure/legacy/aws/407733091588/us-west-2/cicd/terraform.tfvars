@@ -1,0 +1,7 @@
+org = "qairon"
+dept = "services"
+environment = "cicd"
+role = "automation"
+config = "default"
+region = "us-west-2"
+provider_region = "us-west-2"

@@ -1,0 +1,108 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aws-auth
+  namespace: kube-system
+data:
+  mapRoles: |
+    - rolearn: arn:aws:iam::434798608807:role/xaccount-eks-ci
+      username: hub-jenkins-infra0
+      groups:
+        - system:masters
+    - rolearn: arn:aws:iam::434798608807:role/eks-node-group-role
+      username: system:node:{{EC2PrivateDNSName}}
+      groups:
+      - system:bootstrappers
+      - system:nodes
+      - system:masters
+    - rolearn: arn:aws:iam::434798608807:role/AWSReservedSSO_AWSAdministratorAccess_10a4b72f30512591
+      username: aws-power-users:{{SessionName}}
+      groups:
+      - system:masters
+    - rolearn: arn:aws:iam::434798608807:role/JenkinsAgentAccess
+      username: system:node:{{EC2PrivateDNSName}}
+      groups:
+      - system:masters
+      - system:bootstrappers
+      - system:nodes
+    - rolearn: arn:aws:iam::434798608807:role/eks-node-group-role
+      username: system:node:{{EC2PrivateDNSName}}
+      groups:
+      - system:bootstrappers
+      - system:nodes
+  mapUsers: |
+    - userarn: arn:aws:iam::434798608807:user/agupta
+      username: agupta
+      groups:
+        - system:masters
+        - system:nodes
+        - system:bootstrappers
+    - userarn: arn:aws:iam::434798608807:user/dmykhalyk
+      username: dmykhalyk
+      groups:
+        - system:masters
+        - system:nodes
+        - system:bootstrappers
+    - userarn: arn:aws:iam::434798608807:user/rmuriki
+      username: rmuriki
+      groups:
+        - system:masters
+        - system:nodes
+        - system:bootstrappers
+    - userarn: arn:aws:iam::434798608807:user/oprakash
+      username: oprakash
+      groups:
+        - system:masters
+        - system:nodes
+        - system:bootstrappers
+    - userarn: arn:aws:iam::434798608807:user/yshanker
+      username: yshanker
+      groups:
+        - system:masters
+        - system:nodes
+        - system:bootstrappers
+    - userarn: arn:aws:iam::434798608807:user/nborisenko
+      username: nborisenko
+      groups:
+        - system:masters
+        - system:nodes
+        - system:bootstrappers
+    - userarn: arn:aws:iam::434798608807:user/azaripov
+      username: azaripov
+      groups:
+        - system:masters
+        - system:nodes
+        - system:bootstrappers
+    - userarn: arn:aws:iam::434798608807:user/egorodov
+      username: egorodov
+      groups:
+        - system:masters
+        - system:nodes
+        - system:bootstrappers
+    - userarn: arn:aws:iam::434798608807:user/dkoryukova
+      username: dkoryukova
+      groups:
+        - system:masters
+    - userarn: arn:aws:iam::434798608807:user/qpaschal
+      username: qpaschal
+      groups:
+        - system:masters
+    - userarn: arn:aws:iam::434798608807:user/spaul
+      username: spaul
+      groups:
+        - system:masters
+    - userarn: arn:aws:iam::434798608807:user/ysingh
+      username: ysingh
+      groups:
+        - system:masters
+    - userarn: arn:aws:iam::434798608807:user/dmiroshnik
+      username: dmiroshnik
+      groups:
+        - system:masters
+    - userarn: arn:aws:iam::434798608807:user/eserbin
+      username: eserbin
+      groups:
+        - system:masters
+        - system:nodes
+        - system:bootstrappers
+

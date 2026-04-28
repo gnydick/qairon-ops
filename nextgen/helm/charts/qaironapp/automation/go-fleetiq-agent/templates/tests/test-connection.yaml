@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "{{ include "go-fleetiq-agent.fullname" . }}-test-connection"
+  labels:
+    {{- include "go-fleetiq-agent.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": test
+spec:
+  containers:
+    - name: wget
+      image: busybox
+      command: ['wget']
+      args: ['{{ include "go-fleetiq-agent.fullname" . }}:{{ .Values.healthCheckPort }}']
+  restartPolicy: Never

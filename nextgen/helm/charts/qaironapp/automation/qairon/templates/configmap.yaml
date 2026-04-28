@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "qairon.fullname" . }}
+  labels:
+    app.kubernetes.io/name: {{ include "qairon.name" . }}
+    helm.sh/chart: {{ include "qairon.chart" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+binaryData:
+  {{ range $path, $bytes := .Files.Glob (printf "gunicorn.conf.py")}}
+  {{ $name := base $path }}
+  {{- printf "%s" $name}}{{ print ": "}}{{ $.Files.Get $path | b64enc }}
+  {{ end }}

@@ -1,0 +1,12 @@
+org                          = "qairon"
+dept                         = "services"
+environment                  = "infra"
+role                         = "automation"
+config                       = "default"
+region                       = "us-west-2"
+provider_region              = "us-west-2"
+tfstate_region               = "us-west-2"
+gamelift_account_ids         = ["132868707156", "407733091588", "417738154227", "661959915760", "702861675511", "923799771136"]
+windows_tagged_secrets       = ["jenkins-windows-user-password"]
+macos_tagged_secrets         = ["jenkins-macos-user-password"]
+macos_tagged_ssh_key_secrets = ["jenkins-macos-user-ssh-key"]

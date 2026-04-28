@@ -1,0 +1,34 @@
+{
+  "ServerProcesses": [
+    {
+      "LaunchPath": "/local/game/astral/Binaries/Linux/astralServer",
+      "Parameters": "astral -GameLift -port=7777  -ServerEnvironment=gen2qairon -downloadDir=Downloaded-7777",
+      "ConcurrentExecutions": 1
+    },
+    {
+      "LaunchPath": "/local/game/astral/Binaries/Linux/astralServer",
+      "Parameters": "astral -GameLift -port=7779  -ServerEnvironment=gen2qairon -downloadDir=Downloaded-7779",
+      "ConcurrentExecutions": 1
+    },
+    {
+      "LaunchPath": "/local/game/astral/Binaries/Linux/astralServer",
+      "Parameters": "astral -GameLift -port=7781  -ServerEnvironment=gen2qairon -downloadDir=Downloaded-7781",
+      "ConcurrentExecutions": 1
+    },
+    {
+      "LaunchPath": "/local/game/astral/Binaries/Linux/astralServer",
+      "Parameters": "astral -GameLift -port=7783  -ServerEnvironment=gen2qairon -downloadDir=Downloaded-7783",
+      "ConcurrentExecutions": 1
+    },
+    {
+      "LaunchPath": "/local/game/astral/Binaries/Linux/astralServer",
+      "Parameters": "astral -GameLift -port=7785  -ServerEnvironment=gen2qairon -downloadDir=Downloaded-7785",
+      "ConcurrentExecutions": 1
+    },
+    {
+      "LaunchPath": "/local/game/astral/Binaries/Linux/astralServer",
+      "Parameters": "astral -GameLift -port=7787  -ServerEnvironment=gen2qairon -downloadDir=Downloaded-7787",
+      "ConcurrentExecutions": 1
+    }
+  ]
+}

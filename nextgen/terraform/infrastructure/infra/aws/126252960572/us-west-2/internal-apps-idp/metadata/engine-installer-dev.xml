@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?><md:EntityDescriptor xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata" entityID="https://portal.sso.us-west-2.amazonaws.com/saml/assertion/NTMxNTg2ODkwNDc1X2lucy02MWI3MjYyMGE2ZmE0ZjMz">
+    <md:IDPSSODescriptor WantAuthnRequestsSigned="false" protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol">
+        <md:KeyDescriptor use="signing">
+            <ds:KeyInfo xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+                <ds:X509Data>
+                    <ds:X509Certificate>MIIDAzCCAeugAwIBAgIBATANBgkqhkiG9w0BAQsFADBFMRYwFAYDVQQDDA1hbWF6b25hd3MuY29tMQ0wCwYDVQQLDARJREFTMQ8wDQYDVQQKDAZBbWF6b24xCzAJBgNVBAYTAlVTMB4XDTIyMDkxNjIyMTUwNFoXDTI3MDkxNjIyMTUwNFowRTEWMBQGA1UEAwwNYW1hem9uYXdzLmNvbTENMAsGA1UECwwESURBUzEPMA0GA1UECgwGQW1hem9uMQswCQYDVQQGEwJVUzCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBALWCFKHn5w98nHF0NAyEnIYBYDH3Mv0asW9aemjI7UKFp4QsrlkmbuGcVJClreDdz3EORjYP4PbuAq9tQ+SA3hpXXOstrurN8p6+N3r5D6H33AH5GEQ4eIIhZYtFoKJhaPQ/6XbZ6S+PSf9LSzF8n5kWxNaXsdnI4HsdDgv0ppc0Nm/zyxq5/J2mpkiiShaU44PcdJIUji+cNp6wVsnBLqZve7AVzrPA2EWvb/bvNRbm8kI5aJ6J5UNe0o/u6h8DzIJ/M9xKOLdQ3uJ/jmR3P2zUARSuZSZkzPWhGWSd3vOSvshhlXmfXepyRvi9PCKTt7VbBkV56BdXhYH2D0TJCj8CAwEAATANBgkqhkiG9w0BAQsFAAOCAQEAsZlepio7ubl9kPaf/hQdZ8FFhaZi9fqIBSp5jJwcUoksYfwMTolyfjspTzuMD92Tf407VY6IHn3wKL0f2MP5fR4d14pNghOtACURCSSGduvujdmIhYQjTChGh6Fd360VqSwgm7icZ3e67PDrp95Xj7uY2bWdYxhBGJv9KuQ1eDRusIFey/xo6itP+eXd+dOMfOiyEHS6RSIu/KulBzJ80h/fXy3EbArQhSYpmJtIog3OPZ1ulKKn8E2W1gD88oCAeH/QF9ej3v7HRpAj0ViWdtQTFIjpaJRn61u2nQohab79AVQ+BH70DG/HhfzmV1L7Q/pBzlD71/fKmOIJemguvg==</ds:X509Certificate>
+                </ds:X509Data>
+            </ds:KeyInfo>
+        </md:KeyDescriptor>
+        <md:SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://portal.sso.us-west-2.amazonaws.com/saml/logout/NTMxNTg2ODkwNDc1X2lucy02MWI3MjYyMGE2ZmE0ZjMz"/>
+        <md:SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://portal.sso.us-west-2.amazonaws.com/saml/logout/NTMxNTg2ODkwNDc1X2lucy02MWI3MjYyMGE2ZmE0ZjMz"/>
+        <md:NameIDFormat/>
+        <md:SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://portal.sso.us-west-2.amazonaws.com/saml/assertion/NTMxNTg2ODkwNDc1X2lucy02MWI3MjYyMGE2ZmE0ZjMz"/>
+        <md:SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://portal.sso.us-west-2.amazonaws.com/saml/assertion/NTMxNTg2ODkwNDc1X2lucy02MWI3MjYyMGE2ZmE0ZjMz"/>
+    </md:IDPSSODescriptor>
+</md:EntityDescriptor>

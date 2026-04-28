@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "go-fleetiq-agent.fullname" . }}
+  labels:
+    {{- include "go-fleetiq-agent.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "go-fleetiq-agent.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "go-fleetiq-agent.selectorLabels" . | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "go-fleetiq-agent.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+          - /opt/gopher/fleetiq-agent
+          - -log_level
+          - {{ .Values.command.logLevel | quote }}
+          - -namespace
+          - {{ .Values.command.namespace | quote }}
+          - -app_name
+          - {{ .Values.command.appName | quote }}
+          - -endpoint_group_arn
+          - {{ .Values.command.endpointGroupArn | quote }}
+          - -destination_port_range
+          - {{ .Values.command.destPort | quote }}
+          - -game_server_group_name
+          - {{ .Values.command.gameServerGroup | quote }}
+          livenessProbe:
+            httpGet:
+              path: /
+              port: {{ .Values.healthCheckPort }}
+          readinessProbe:
+            httpGet:
+              path: /
+              port: {{ .Values.healthCheckPort }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

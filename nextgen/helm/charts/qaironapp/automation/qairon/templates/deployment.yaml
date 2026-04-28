@@ -1,0 +1,97 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "qairon.fullname" . }}
+  labels:
+    app.kubernetes.io/name: {{ include "qairon.name" . }}
+    helm.sh/chart: {{ include "qairon.chart" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "qairon.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: "50%"
+      maxUnavailable: "75%"
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "qairon.name" . }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+    {{- end }}
+    spec:
+      volumes:
+        - name: gunicorn-config-volume
+          configMap:
+            name: {{ include "qairon.fullname" . }}
+      containers:
+        - name: {{ .Chart.Name }}
+          volumeMounts:
+            - mountPath: /opt/config/
+              name: gunicorn-config-volume
+          command: [ "gunicorn", "-c", "/opt/config/gunicorn.conf.py" ]
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: flask
+              containerPort: 5001
+              protocol: TCP
+          livenessProbe:
+            failureThreshold: 3
+            periodSeconds: 10
+            successThreshold: 1
+            tcpSocket:
+              port: flask
+            timeoutSeconds: 1
+          readinessProbe:
+            failureThreshold: 3
+            periodSeconds: 10
+            successThreshold: 1
+            tcpSocket:
+              port: flask
+            timeoutSeconds: 1
+          env:
+            - name: QAIRON_ENDPOINT
+              value: {{ .Values.qairon.endpoint }}
+            - name: SQLALCHEMY_DATABASE_URI
+              value: "postgresql+psycopg2://{{ .Values.env.user }}:{{ .Values.env.passwd }}@{{ .Values.env.db }}:5432/qairon"
+            - name: SECRET_KEY
+              value: {{ randAlphaNum 32 | quote }}
+            {{- if .Values.env.sqlalchemy_track_modifications }}
+            - name: SQLALCHEMY_TRACK_MODIFICATIONS
+              value: True
+            {{- end }}
+            {{- if .Values.env.sqlalchemy_record_queries }}
+            - name: SQLALCHEMY_RECORD_QUERIES
+              value: True
+            {{- end }}
+            {{- if .Values.env.sqlalchemy_echo }}
+            - name: SQLALCHEMY_ECHO
+              value: True
+            {{- end }}
+            {{- if .Values.env.flask_debug }}
+            - name: FLASK_DEBUG
+              value: True
+            {{- end }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+    {{- end }}
+    {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+    {{- end }}

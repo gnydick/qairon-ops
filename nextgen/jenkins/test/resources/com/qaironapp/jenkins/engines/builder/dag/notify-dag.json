@@ -1,0 +1,36 @@
+{
+  "targets": {
+    "fake-build-target": {
+      "type": "build",
+      "service": "fake-service"
+    },
+    "fake-bake-target": {
+      "type": "bake",
+      "depends": [ "fake-build-target" ]
+    },
+    "fake-deploy-target": {
+      "type": "deploy",
+      "depends": [ "fake-bake-target" ]
+    }
+  },
+  "configurations": {
+    "dev": {
+      "fake-build-target": {
+        "build_args": "some-build-args"
+      },
+      "fake-bake-target": {
+        "deployment": "some-deploy-id"
+      }
+    }
+  },
+  "notify": {
+    "success": {
+      "channel": "#qairon-cicd-slack-jenkins",
+      "message": "${env.JOB_NAME} - #${env.BUILD_NUMBER} Success! after ${context.BUILD_DURATION} <${env.BUILD_URL}|(Open)>"
+    },
+    "failure": {
+      "channel": "#qairon-cicd-slack-jenkins",
+      "message": "${env.JOB_NAME} - #${env.BUILD_NUMBER} Failure after ${context.BUILD_DURATION} <${env.BUILD_URL}|(Open)>"
+    }
+  }
+}

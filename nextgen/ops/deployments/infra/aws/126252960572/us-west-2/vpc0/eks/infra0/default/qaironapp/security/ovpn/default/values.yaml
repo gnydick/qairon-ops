@@ -1,0 +1,141 @@
+image:
+  # image.repository -- container image repository
+  repository: 126252960572.dkr.ecr.us-west-2.amazonaws.com/ovpn
+  # image.tag -- container image tag or Chart appVersion if undefined
+  tag: "0.015"
+  # image.pullPolicy -- container image pull policy
+  pullPolicy: Always
+
+namespace:
+  # namespace -- release namespace
+  name: qairon-security
+
+# nameOverride -- release name override option
+nameOverride: ""
+# fullnameOverride -- release full release name override option
+fullnameOverride: ""
+
+podAnnotations:
+  "karpenter.sh/do-not-evict": "true"
+
+service:
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-additional-resource-tags: "Name=qairon-security-ovpn-default"
+    service.beta.kubernetes.io/aws-load-balancer-cross-zone-load-balancing-enabled: "true"
+    service.beta.kubernetes.io/aws-load-balancer-internal: "false"
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+    external-dns.alpha.kubernetes.io/hostname: "vpn-infra-gateway.gen2.ops.tl"
+    service.beta.kubernetes.io/aws-load-balancer-type: "nlb"
+    service.beta.kubernetes.io/aws-load-balancer-subnets: "subnet-0879dbffa0d102763, subnet-059e94b56e1ea3417, subnet-051316a1151cbc29d"
+    service.beta.kubernetes.io/aws-load-balancer-name: "qairon-security-ovpn-default"
+
+  # service.protocol -- OpenVPN protocol
+  protocol: TCP
+  # service.port -- OpenVPN port
+  port: 31304
+  internalPort: 1194
+  interface: tun0
+  # service.type -- Service type
+  type: LoadBalancer
+
+# limitTraficToNamespace -- limit network traffic just to OpenVPN namespace
+limitTraficToNamespace: false
+# limitedCidr -- CIDR to be blocked out
+limitedCidr: "10.0.0.0/8"
+
+# resources -- pod resource requests & limits
+resources: {}
+  # We usually recommend not to specify default resources and to leave this as a conscious
+  # choice for the user. This also increases chances charts run on environments with little
+  # resources, such as Minikube. If you do want to specify resources, uncomment the following
+  # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
+  # limits:
+  #   cpu: 100m
+  #   memory: 128Mi
+  # requests:
+  #   cpu: 100m
+  #   memory: 128Mi
+
+# nodeSelector -- node labels for pod assignment
+nodeSelector:
+  tier: services
+
+# tolerations -- node taints to tolerate (requires Kubernetes >=1.6)
+tolerations: []
+
+# affinity -- node/pod affinities (requires Kubernetes >=1.6)
+affinity: {}
+
+# automatic.externalHostname -- Hostname OR Ip of cluster openvpn entrypoint, default to 'domain.tld' so you must define it
+cnName: "vpn.infra.qairon.com"
+externalHostname: "vpn.infra.qairon.com"
+
+ovpn:
+  subnet: "192.168.254.0"
+  mask: "24"
+  protocol: tcp
+  # automatic.enabled -- Skip manual steps and generate configuration & pki according to values config, Warning, PKI will be passwordless !0
+  # automatic.externalPort -- Port cluster openvpn entrypoint, defaults to service.port (nodePort)
+  externalPort: "31304"
+  # automatic.cipher -- Cipher used
+  cipher: AES-256-GCM
+  # automatic.digestAlgorythm -- Authenticate  packets with HMAC using the given message digest algorithm (auth).
+  digestAlgorithm: SHA384
+  # automatic.dnsServer -- DNS Server IP
+  dnsServer: 172.20.0.10
+  # automatic.extraOptions -- Additional options for openvpn configuration
+  routes: |
+    route 192.168.254.0 255.255.255.0
+  extraOptions:
+    - management 0.0.0.0 5555
+    - push "redirect-gateway def1 bypass-dhcp"
+    - push "dhcp-option DNS 172.20.0.10"
+
+
+  ## Enable persistence using Persistent Volume Claims
+  ## ref: http://kubernetes.io/docs/user-guide/persistent-volumes/
+  ##
+persistence:
+  # automatic.persistence.existingClaim -- Existing PersistentVolumeClaim
+  # existingClaim:
+
+  ## Data volume mount path
+  ##
+  # automatic.persistence.mountPath -- PersistentVolumeClaim mounting path
+  mountPath: /etc/openvpn
+
+  ## Persistent Volume Access Mode
+  ##
+  # automatic.persistence.accessModes -- PersistentVolumeClaim access modes
+  accessModes:
+    - ReadWriteOnce
+
+  ## Persistent Volume size
+  ##
+  # automatic.persistence.size -- PersistentVolumeClaim size request
+  size: 8Gi
+
+  ## Persistent Volume Storage Class
+  ## If defined, storageClassName: <storageClass>
+  ## If set to "-", storageClassName: "", which disables dynamic provisioning
+  ## If undefined (the default) or set to null, no storageClassName spec is
+  ##   set, choosing the default provisioner.  (gp2 on AWS, standard on
+  ##   GKE, AWS & OpenStack)
+  ##
+  # automatic.persistence.storageClass -- PersistentVolumeClaim storage class
+  # storageClass: "-"
+
+  ## Persistent Volume Claim annotations
+  ##
+  # automatic.persistence.annotations -- PersistentVolumeClaim annotations
+  annotations: {}
+
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::126252960572:role/ovpn-default20220502113606046500000001
+
+secrets:
+  provider: aws
+  ca_crt: "ca.crt20220502124558144100000001"
+  ca_key: "ca.key20220502124558144100000002"
+  ta_key: "ta.key20220502124558144200000003"

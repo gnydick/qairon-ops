@@ -1,0 +1,123 @@
+{
+    "core": {
+        "hostname_callable": "socket.getfqdn",
+        "default_timezone": "America/Los_Angeles",
+        "executor": "KubernetesExecutor",
+        "sql_engine_encoding": "utf-8",
+        "sql_alchemy_pool_enabled": "True",
+        "sql_alchemy_pool_size": "5",
+        "sql_alchemy_max_overflow": "10",
+        "sql_alchemy_pool_recycle": "1800",
+        "sql_alchemy_pool_pre_ping": "True",
+
+        "parallelism": "50",
+        "dag_concurrency": "100",
+        "dags_are_paused_at_creation": "True",
+        "non_pooled_task_slot_count": "128",
+        "max_active_runs_per_dag": "1",
+        "load_examples": "True",
+        "plugins_folder": "/usr/local/airflow/plugins",
+        "fernet_key": "$FERNET_KEY",
+        "donot_pickle": "False",
+        "dagbag_import_timeout": "30",
+        "dag_file_processor_timeout": "50",
+        "task_runner": "StandardTaskRunner",
+
+
+        "secure_mode": "False",
+        "unit_test_mode": "False",
+        "enable_xcom_pickling": "True",
+        "killed_task_cleanup_time": "60",
+        "dag_run_conf_overrides_params": "False",
+        "worker_precheck": "False",
+        "dag_discovery_safe_mode": "True",
+        "default_task_retries": "0",
+        "hide_sensitive_variable_fields": "True"
+    },
+    "logging": {
+        "base_log_folder": "/usr/local/airflow/logs",
+        "remote_logging": "False",
+        "encrypt_s3_logs": "False",
+        "logging_level": "INFO",
+        "fab_logging_level": "WARN",
+        "logging_config_class": "log_config.LOGGING_CONFIG",
+        "colored_console_log": "True",
+        "colored_log_format": "[%(blue)s%(asctime)s%(reset)s] {{%(blue)s%(filename)s:%(reset)s%(lineno)d}} %(log_color)s%(levelname)s%(reset)s - %(log_color)s%(message)s%(reset)s",
+        "colored_formatter_class": "airflow.utils.log.colored_log.CustomTTYColoredFormatter",
+        "log_format": "[%(asctime)s] {{%(filename)s:%(lineno)d}} %(levelname)s - %(message)s",
+        "simple_log_format": "%(asctime)s %(levelname)s - %(message)s",
+        "log_filename_template": "{{ ti.dag_id }}/{{ ti.task_id }}/{{ ts }}/{{ try_number }}.log",
+        "log_processor_filename_template": "{{ filename }}.log",
+        "dag_processor_manager_log_location": "/usr/local/airflow/logs/dag_processor_manager/dag_processor_manager.log",
+        "task_log_reader": "task"
+    },
+    "cli": {
+        "api_client": "airflow.api.client.local_client",
+        "endpoint_url": "http://localhost:8080"
+    },
+
+    "atlas": {
+        "sasl_enabled": "False",
+        "port": "21000"
+    },
+    "operators": {
+        "default_owner": "airflow",
+        "default_cpus": "1",
+        "default_ram": "512",
+        "default_disk": "512",
+        "default_gpus": "0",
+        "default_queue": "default"
+    },
+    "hive": {
+    },
+    "webserver": {
+        "default_timezone": "America/Los_Angeles",
+        "instance_name": "IMVU Data Engineering",
+        "base_url": "http://localhost:8080",
+        "web_server_host": "0.0.0.0",
+        "web_server_port": "8080",
+        "web_server_master_timeout": "300",
+        "web_server_worker_timeout": "300",
+        "worker_refresh_batch_size": "1",
+        "worker_refresh_interval": "60",
+        "workers": "6",
+        "worker_class": "sync",
+        "access_logfile": "-",
+        "error_logfile": "-",
+        "expose_config": "True",
+        "authenticate": "False",
+        "filter_by_owner": "False",
+        "owner_mode": "user",
+        "dag_default_view": "tree",
+        "dag_orientation": "LR",
+        "demo_mode": "False",
+        "log_fetch_timeout_sec": "5",
+        "hide_paused_dags_by_default": "False",
+        "page_size": "100",
+        "rbac": "False",
+        "navbar_color": "#fff",
+        "default_dag_run_display_number": "25",
+        "enable_proxy_fix": "False",
+        "cookie_secure": "False",
+        "default_wrap": "False"
+    },
+    "email": {
+        "email_backend": "airflow.utils.email.send_email_smtp"
+    },
+    "smtp": {
+        "smtp_host": "localhost",
+        "smtp_starttls": "True",
+        "smtp_ssl": "False",
+        "smtp_port": "25",
+        "smtp_mail_from": "airflow@example.com"
+    },
+    "celery": {
+        "worker_autoscale": "16,12"
+    },
+    "scheduler": {
+        "scheduler_zombie_task_threshold": "300",
+        "catchup_by_default": "True"
+    }
+
+
+}

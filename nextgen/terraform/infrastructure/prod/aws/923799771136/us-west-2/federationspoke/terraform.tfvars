@@ -1,0 +1,10 @@
+org                 = "qairon"
+dept                = "services"
+environment         = "prod"
+role                = "automation"
+config              = "default"
+region              = "us-west-2"
+provider_region     = "us-west-2"
+tfstate_region      = "us-west-2"
+power_user_role_arn = "arn:aws:iam::923799771136:role/aws-reserved/sso.amazonaws.com/us-west-2/AWSReservedSSO_AWSPowerUserAccess_f559e356568080bf"
+

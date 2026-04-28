@@ -1,0 +1,11 @@
+# Specifies whether a service account should be created
+serviceAccount:
+  create: true
+
+# ServiceAccounts list template
+# Real values should be located at deployment config
+# e.g.: ops/deployments/int/aws/434798608807/us-west-2/vpc0/eks/int0/default/imvu/dataeng/data-jobs-dags/default/values.yaml
+serviceAccounts:
+#  <service-account-name>:
+#    annotations:
+#      eks.amazonaws.com/role-arn: <real-arn-goes-here>

@@ -1,0 +1,55 @@
+AWSTemplateFormatVersion: 2010-09-09
+
+Description: Host Resource Group
+
+Parameters:
+  HostResourceGroupName:
+    Description: Host resource group name
+    Type: String
+  HostFamilies:
+    Description: Supported Instance Types
+    Type: CommaDelimitedList
+  LicenseConfigurationsArns:
+    Description: License configuration ARN
+    Type: CommaDelimitedList
+  AutoAllocateHost:
+    Description: Allocate host automatically
+    AllowedValues: ["true", "false"]
+    Type: String
+  AutoReleaseHost:
+    Description: Release host automatically
+    AllowedValues: ["true", "false"]
+    Type: String
+
+Resources:
+  HostResourceGroup:
+    Type: "AWS::ResourceGroups::Group"
+    Properties:
+      Name: !Ref HostResourceGroupName
+      Configuration:
+        - Type: "AWS::EC2::HostManagement"
+          Parameters:
+            - Name: allowed-host-based-license-configurations
+              Values: !Ref LicenseConfigurationsArns
+            - Name: allowed-host-families
+              Values: !Ref HostFamilies
+            - Name: auto-allocate-host
+              Values:
+                - !Ref AutoAllocateHost
+            - Name: auto-release-host
+              Values:
+                - !Ref AutoReleaseHost
+        - Type: "AWS::ResourceGroups::Generic"
+          Parameters:
+            - Name: allowed-resource-types
+              Values:
+                - "AWS::EC2::Host"
+            - Name: deletion-protection
+              Values:
+                - UNLESS_EMPTY
+Outputs:
+  ResourceGroupArn:
+    Description: ResourceGroup Arn
+    Value: !GetAtt HostResourceGroup.Arn
+    Export:
+      Name: !Ref HostResourceGroupName

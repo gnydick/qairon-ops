@@ -1,0 +1,12 @@
+# Specifies whether a service account should be created
+serviceAccount:
+  create: true
+
+# ServiceAccounts list
+serviceAccounts:
+  seed-default:
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::434798608807:role/seed-default20230817111807999500000003
+  repair-default:
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::434798608807:role/repair-default20230817111807902000000001

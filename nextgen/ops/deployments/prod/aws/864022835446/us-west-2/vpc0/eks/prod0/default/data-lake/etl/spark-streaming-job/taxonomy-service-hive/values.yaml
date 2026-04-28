@@ -1,0 +1,185 @@
+global:
+  version: "%--version--%"
+
+spark:
+  version: "3.0.0"
+
+image:
+  repository:  %--repo--%
+  pullPolicy: IfNotPresent
+  tag:  %--tag--%
+
+monitoring:
+  enabled: true
+
+labels:
+  env: prod
+  provider: aws
+  account: "864022835446"
+  region: us-west-2
+  partition: vpc0
+  deployment_target_type: eks
+  deployment_target_name: prod0
+  application: data-lake
+  stack: etl
+  service: spark-streaming-job
+  deployment_tag: taxonomy-ui-test-events
+
+# used for .Chart.Version override from parent charts
+
+deploymentEnv:
+  name: prod
+  warehouse: "s3://imvudata/user/hive/warehouse"
+  logs: "s3://864022835446-spark-streaming-job-logs.s3-bucket/spark-k8s-logs/"
+  metastore: "thrift://presto.data.imvu.com:9083"
+  awsAccount: "864022835446"
+
+
+mainClass: "com.imvu.taxonomy.jobs.SomaServiceTaxonomyStream"
+
+#hardcoded
+mainApplicationFile: "s3://864022835446-artifacts.s3-bucket/release/prod/aws/864022835446/us-west-2/vpc0/s3/artifacts/default/data-lake/etl/streaming-jar/default/aws-data-streaming-jobs-3-893.0.0-1.0.0-SNAPSHOT.jar"
+
+hadoopConf:
+   fs.s3.impl: org.apache.hadoop.fs.s3a.S3AFileSystem
+   fs.s3a.impl: org.apache.hadoop.fs.s3a.S3AFileSystem
+
+sparkConf:
+  "spark.hadoop.fs.s3a.path.style.access": "true"
+  "spark.hadoop.fs.s3a.endpoint": "s3.us-west-2.amazonaws.com"
+  "spark.hadoop.fs.s3a.connection.ssl.enabled": "true"
+  "spark.hadoop.fs.s3.connection.ssl.enabled": "true"
+  "spark.sql.storeAssignmentPolicy": "legacy"
+  "spark.streaming.stopGracefullyOnShutdown": "true"
+  "spark.sql.session.timeZone": "America/Los_Angeles"
+  "spark.eventLog.enabled": "true"
+  "spark.eventLog.rolling.enabled": "true"
+  "spark.eventLog.rolling.maxFileSize": "128m"
+  "spark.hadoop.mapreduce.fileoutputcommitter.algorithm.version": "2"
+  "spark.hadoop.hive.metastore.client.socket.timeout": "3600"
+  "spark.sql.hive.metastore.client.socket.timeout": "3600"
+
+
+# This parameters can enable usage of ServiceAccount token, but probably they are not supported in our spark/hadoop version
+# https://aws.amazon.com/ru/blogs/containers/best-practices-for-running-spark-on-amazon-eks/
+#  "spark.kubernetes.namespace": streaming
+#  "spark.hadoop.fs.s3a.aws.credentials.provider": "com.amazonaws.auth.WebIdentityTokenCredentialsProvider"
+#  "spark.kubernetes.authenticate.submission.caCertFile": "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
+#  "spark.kubernetes.authenticate.submission.oauthTokenFile": "/var/run/secrets/kubernetes.io/serviceaccount/token"
+
+
+arguments: []
+
+
+executor:
+  coreRequest: 1000m
+  coreLimit: 1000m
+  memory: 1G
+  nodeSelector: {}
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: "tier"
+            operator: In
+            values:
+            - "streaming"
+  tolerations:
+  - key: "tier"
+    operator: "Equal"
+    value: "streaming"
+    effect: "NoSchedule"
+
+  annotations:
+    ad.datadoghq.com/spark-kubernetes-executor.checks: |
+      {
+        "spark": {
+          "init_config": {},
+          "instances": [
+            {
+            "spark_url": "http://%%host%%:4040",
+            "cluster_name": "int0",
+            "spark_cluster_mode": "spark_driver_mode"
+            }
+          ]
+        }
+      }
+
+driver:
+  coreRequest: 2000m
+  coreLimit: 2000m
+  memory: 2G
+  nodeSelector: {}
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: "tier"
+                operator: In
+                values:
+                  - "streaming"
+  tolerations:
+    - key: "tier"
+      operator: "Equal"
+      value: "streaming"
+      effect: "NoSchedule"
+  annotations:
+    ad.datadoghq.com/spark-kubernetes-driver.checks: |
+      {
+        "spark": {
+          "init_config": {},
+          "instances": [
+            {
+            "spark_url": "http://%%host%%:4040",
+            "cluster_name": "int0",
+            "spark_cluster_mode": "spark_driver_mode"
+            }
+          ]
+        }
+      }
+
+
+
+dynamicAllocation:
+  enabled: true
+  initialExecutors: 0
+  minExecutors: 0
+  maxExecutors: 30
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: "taxonomy-ui-test-events"
+
+service:
+  driver:
+    ports:
+      http:
+        port: 80
+        targetPort: 4040
+        protocol: TCP
+      jmxxp:
+        port: 8090
+        targetPort: 8090
+        protocol: TCP
+    type: ClusterIP
+    port: 80
+    externalIPs: []
+    loadBalancerIP: ""
+    annotations: {}
+  executor:
+    ports:
+      execjmxxp:
+        port: 8090
+        targetPort: 8090
+        protocol: TCP
+    type: ClusterIP
+    port: 80
+    externalIPs: []
+    loadBalancerIP: ""
+    annotations: {}

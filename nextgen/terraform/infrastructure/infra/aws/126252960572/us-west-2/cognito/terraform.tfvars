@@ -1,0 +1,12 @@
+tfstate_region  = "us-west-2"
+org             = "qairon"
+dept            = "services"
+environment     = "infra"
+role            = "identity"
+config          = "default"
+region          = "us-west-2"
+provider_region = "us-west-2"
+
+ident_pool_name = "internal-apps"
+user_pool_name  = "internal-apps"
+domain          = "internal-apps-central"

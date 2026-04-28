@@ -1,0 +1,57 @@
+global:
+  environment: []
+
+liquibase:
+  artifacts:
+    # hard-coded
+    s3Path: s3://434798608807-artifacts.s3-bucket/release/int/aws/434798608807/us-west-2/vpc0/s3/artifacts/default/imvu/dataeng/liquibase-migrations/default/changelogs.tar.gz
+
+  emr_cluster_name: metastore0
+
+  # env-specific parameters
+  parameters:
+    rootHiveBucketName: emr-data-20231108033559719200000001/shared/int/aws/434798608807/us-west-2/vpc0/emr/default/metastore0
+    t_rootHiveBucketName: imvu-dataeng
+    rootSomaStreamBucketName: emr-data-20231108033559719200000001/shared/int/aws/434798608807/us-west-2/vpc0/emr/default/metastore0
+    rootEgoStreamBucketName: emr-data-20231108033559719200000001/shared/int/aws/434798608807/us-west-2/vpc0/emr/default/metastore0
+    imvuUphold: emr-data-20231108033559719200000001/shared/int/aws/434798608807/us-west-2/vpc0/emr/default/metastore0/uphold
+    upholddump: emr-data-20231108033559719200000001/shared/int/aws/434798608807/us-west-2/vpc0/emr/default/metastore0/uphold
+
+
+image:
+  repository: %--repo--%
+  tag: %--tag--%
+  imagePullPolicy: IfNotPresent
+
+serviceAccount:
+  name: liquibase
+  annotations:
+    eks.amazonaws.com/role-arn: "arn:aws:iam::434798608807:role/liquibase20230719114449158100000001"
+
+## Define env
+env:
+  AWS_PAGER: ""
+
+## Job configurations
+backoffLimit: 0
+restartPolicy: Never
+ttlSecondsAfterFinished: 120
+
+annotations: {}
+labels:
+  env: int
+  provider: aws
+  account: "434798608807"
+  region: us-west-2
+  partition: vpc0
+  deployment_target_type: eks
+  deployment_target_name: int0
+  application: imvu
+  stack: dataeng
+  service: liquibase
+  deployment_tag: default
+
+securityContext:
+  runAsUser:
+  runAsGroup:
+  fsGroup:

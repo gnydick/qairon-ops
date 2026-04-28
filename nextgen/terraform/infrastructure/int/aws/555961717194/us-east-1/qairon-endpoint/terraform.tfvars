@@ -1,0 +1,10 @@
+environment     = "int"
+config          = "default"
+org             = "imvu"
+dept            = "de"
+role             = "tfstate"
+region          = "us-east-1"
+provider_region = "us-east-1"
+tfstate_region = "us-east-1"
+
+zone_id = "Z03078852HZQ9URSMWTU6"

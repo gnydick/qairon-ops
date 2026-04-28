@@ -1,0 +1,10 @@
+billing_mode     = "PAY_PER_REQUEST"
+config          = "default"
+dept            = "data-insight"
+environment     = "prod"
+org             = "imvu"
+provider_region = "us-west-2"
+region          = "us-west-2"
+role             = "tfstate"
+stream_enabled   = true
+stream_view_type = "NEW_AND_OLD_IMAGES"

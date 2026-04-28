@@ -1,0 +1,9 @@
+variable "name" {}
+variable "archive_path" {}
+variable "runtime" {}
+variable "handler" {}
+variable "timeout" {}
+variable "description" {}
+variable "environment" {}
+variable "memory_size" {}
+variable "function_hash" {}

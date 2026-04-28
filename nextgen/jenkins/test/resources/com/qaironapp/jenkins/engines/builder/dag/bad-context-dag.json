@@ -1,0 +1,18 @@
+{
+  "targets": {
+    "fake-target": {
+      "type": "build",
+      "service": "fake-service"
+    },
+    "fake-bake-target": {
+      "type": "jenkins",
+      "jenkins_job": "fake-job",
+      "job_parameters": {
+        "BUILD_ID": "$context.services.wrong-service-name.build_id"
+      },
+      "depends": [
+        "fake-target"
+      ]
+    }
+  }
+}

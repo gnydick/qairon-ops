@@ -1,0 +1,15 @@
+[
+  {
+    "Classification": "spark-hive-site",
+    "Properties": {
+      "hive.metastore.uris": "thrift://${metastore_fqdn}:9083",
+      "hive.server2.thrift.url": "jdbc:hive2://${metastore_fqdn}:10000",
+      "hive.metastore.warehouse.dir": "${warehouse_location}",
+      "hive.zookeeper.quorum": "${metastore_fqdn}:2181",
+      "mapred.max.split.size": "256000000",
+      "mapred.reduce.tasks": "-1",
+      "s3select.filter": "false"
+    },
+    "configurations": []
+  }
+]

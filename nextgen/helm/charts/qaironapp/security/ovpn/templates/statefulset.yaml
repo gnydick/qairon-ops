@@ -1,0 +1,88 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "ovpn.fullname" . }}
+  namespace: {{ .Release.namespace }}
+  labels:
+    app.kubernetes.io/name: {{ include "ovpn.name" . }}
+    helm.sh/chart: {{ include "ovpn.chart" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+spec:
+  serviceName: {{ .Release.Name }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "ovpn.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  volumeClaimTemplates:
+    - metadata:
+        name: {{ .Release.Name }}
+      spec:
+        accessModes: [ "ReadWriteOnce" ]
+        storageClassName: "gp2"
+        resources:
+          requests:
+            storage: 8Gi
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "ovpn.name" . }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+    {{- end }}
+    spec:
+      securityContext:
+        fsGroupChangePolicy: "OnRootMismatch"
+      serviceAccountName: {{ .Release.Name }}
+      containers:
+        - image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          name: {{ .Chart.Name }}
+          ports:
+            - containerPort: 1194
+              name: openvpn
+              protocol: {{ .Values.service.protocol }}
+          securityContext:
+            capabilities:
+              add:
+                - NET_ADMIN
+          volumeMounts:
+            - name: {{ .Release.Name }}
+              mountPath: {{ .Values.persistence.mountPath }}
+            - name: ca-crt
+              mountPath: "/opt/cert"
+              readOnly: true
+            - name: openvpn-conf
+              mountPath: "/opt/openvpn"
+              readOnly: true
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+    {{- end }}
+    {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+    {{- end }}
+      volumes:
+        - name: openvpn-conf
+          configMap:
+            name: {{ .Release.Name }}
+            items:
+              - key: "openvpn.conf"
+                path: "openvpn.conf"
+              - key: "ovpn_env.sh"
+                path: "ovpn_env.sh"
+        - name: ca-crt
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: ovpn-deployment-aws-secrets

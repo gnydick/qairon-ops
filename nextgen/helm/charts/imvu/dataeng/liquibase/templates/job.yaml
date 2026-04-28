@@ -1,0 +1,67 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "liquibase.fullname" . }}
+  namespace: {{ .Release.namespace }}
+  labels:
+  {{- with .Values.labels }}
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  backoffLimit: {{ .Values.backoffLimit }}
+  ttlSecondsAfterFinished: {{ .Values.ttlSecondsAfterFinished }}
+  template:
+    spec:
+      restartPolicy: {{ .Values.restartPolicy }}
+    {{- if .Values.imagePullSecrets }}
+      imagePullSecrets:
+      - name: {{ .Values.imagePullSecrets }}
+    {{- end }}
+    {{- if .Values.securityContext.runAsUser }}
+      securityContext:
+        runAsUser: {{ .Values.securityContext.runAsUser }}
+        {{- if .Values.securityContext.runAsGroup }}
+        runAsGroup: {{ .Values.securityContext.runAsGroup }}
+        {{- end }}
+        {{- if .Values.securityContext.fsGroup }}
+        fsGroup: {{ .Values.securityContext.fsGroup }}
+        {{- end }}
+    {{- end }}
+      containers:
+      - image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+        imagePullPolicy: {{ .Values.image.imagePullPolicy }}
+        name: liquibase
+        env:
+        {{- range concat (.Values.global.environment) (.Values.environment | default list)}}
+        - name: {{ .name | quote}}
+          value: {{ .value | quote }}
+        {{- end }}
+        command: ["bash", "-c"]
+        args:
+          - |
+            #!/bin/bash
+
+            aws s3 cp {{ .Values.liquibase.artifacts.s3Path }} changelog.tar.gz
+            tar -zxvf changelog.tar.gz
+
+            EMR_ID=$(aws emr list-clusters --active --query 'Clusters[?Name==`{{ .Values.liquibase.emr_cluster_name }}`].Id' --output text)
+            EMR_DNS=$(aws emr list-instances --region us-west-2 --cluster-id $EMR_ID  --instance-group-types MASTER --query 'Instances[?Status.State==`RUNNING`].PrivateDnsName' --output text)
+
+            /liquibase/liquibase --changeLogFile=changelog/changelog-master.xml \
+                                 --driver=com.amazon.hive.jdbc41.HS2Driver \
+                                 --url="jdbc:hive2://$EMR_DNS:10000/default" \
+                                  update
+        volumeMounts:
+          - name: liquibase-properties
+            mountPath: /liquibase/liquibase.properties
+            subPath: liquibase.properties
+      volumes:
+      - name: liquibase-properties
+        configMap:
+          name: {{ include "liquibase.fullname" . }}-properties
+          defaultMode: 0666
+      serviceAccountName: {{ .Values.serviceAccount.name }}

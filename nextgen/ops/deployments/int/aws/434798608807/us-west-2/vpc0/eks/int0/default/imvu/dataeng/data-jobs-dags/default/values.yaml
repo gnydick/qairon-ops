@@ -1,0 +1,7 @@
+serviceAccounts:
+  external-default:
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::434798608807:role/external-default20230719121815368500000001
+  jobs-default:
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::434798608807:role/jobs-default20230719121500590800000001

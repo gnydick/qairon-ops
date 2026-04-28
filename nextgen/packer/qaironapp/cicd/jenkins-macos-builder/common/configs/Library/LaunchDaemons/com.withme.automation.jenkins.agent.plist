@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <key>Label</key>
+        <string>com.qairon.automation.jenkins.agent</string>
+        <key>UserName</key>
+        <string>jenkins</string>
+        <key>GroupName</key>
+        <string>jenkins</string>
+        <key>ProgramArguments</key>
+        <array>
+            <string>/Users/jenkins/bin/jenkins_launchd.sh</string>
+        </array>
+        <key>SessionCreate</key>
+        <true/>
+        <key>RunAtLoad</key>
+        <true/>
+<!--        <key>WorkingDirectory</key>-->
+<!--        <string>/Users/jenkins/root_dir</string>-->
+        <key>KeepAlive</key>
+        <true/>
+        <key>StandardOutPath</key>
+        <string>/Users/jenkins/logs/launchd_stdout.log</string>
+        <key>StandardErrorPath</key>
+        <string>/Users/jenkins/logs/launchd_stderr.log</string>
+    </dict>
+</plist>
+
+<!--java -jar agent.jar -jnlpUrl https://jenkins-default.dev.qairon.com/computer/MacOSBuilder01/jenkins-agent.jnlp -workDir "/Users/jenkins"-->

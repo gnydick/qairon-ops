@@ -1,0 +1,8 @@
+terraform {
+  backend "s3" {
+    bucket = "terraform-state-backend-417738154227.s3-bucket"
+    key = "infrastructure/int/aws/417738154227/external/datadog"
+    region = "us-west-2"
+    dynamodb_table = "qairon-engineering-int-us-west-2-tfstate-default-417738154227.dynamodb-table"
+  }
+}

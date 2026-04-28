@@ -1,0 +1,26 @@
+{
+  "targets": {
+    "fake-build-target": {
+      "type": "build",
+      "service": "fake-service"
+    },
+    "fake-bake-target": {
+      "type": "bake",
+      "depends": [ "fake-build-target" ]
+    },
+    "fake-deploy-target": {
+      "type": "deploy",
+      "depends": [ "fake-bake-target" ]
+    }
+  },
+  "configurations": {
+    "dev": {
+      "fake-build-target": {
+        "build_args": "some-build-args"
+      },
+      "fake-bake-target": {
+        "deployment": "some-deploy-id"
+      }
+    }
+  }
+}

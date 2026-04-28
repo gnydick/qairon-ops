@@ -1,0 +1,1 @@
+../../../../../../../../../../../../../templates/modules/aws/data/remote-statev2/shared-s3-artifacts.tf

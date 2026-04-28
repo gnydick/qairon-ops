@@ -1,0 +1,36 @@
+# Default values for configuration-manager-cm.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+nameOverride: "conf-mnger-cm"
+fullnameOverride: "conf-mnger-cm"
+
+configs:
+  properties:
+    abuse-reporter:
+      Test.yaml: |
+        features:
+          metadata:
+            type: FOO
+      qairon.yaml: |
+        features:
+          metadata:
+            type: FOO
+    account-manager:
+      Test.yaml: |
+        features:
+          metadata:
+            type: FOO
+      qairon.yaml: |
+        features:
+          metadata:
+            type: FOO
+    atlas-server:
+      Test.yaml: |
+        features:
+          metadata:
+            type: FOO
+      qairon.yaml: |
+        features:
+          metadata:
+            type: FOO         

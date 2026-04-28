@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aws-auth
+  namespace: kube-system
+data:
+  mapRoles: |
+    - rolearn: arn:aws:iam::702861675511:role/qairon-services-dev-us-west-2-aut-NodeInstanceRole-1R48RQCGOJ4I0
+      username: system:node:{{EC2PrivateDNSName}}
+      groups:
+        - system:bootstrappers
+        - system:nodes
+    - rolearn: arn:aws:iam::702861675511:role/xaccount-eks-ci
+      username: hub-jenkins-infra0
+      groups:
+        - system:masters   
+    - rolearn: arn:aws:iam::702861675511:role/AWSReservedSSO_AWSPowerUserAccess_a2549aea97ff162a
+      username: aws-power-users:{{SessionName}}
+      groups:
+        - system:masters

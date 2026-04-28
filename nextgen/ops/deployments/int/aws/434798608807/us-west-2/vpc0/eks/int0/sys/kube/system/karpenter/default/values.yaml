@@ -1,0 +1,129 @@
+imagePullPolicy: IfNotPresent
+# -- Image pull secrets for Docker images.
+imagePullSecrets: []
+serviceAccount:
+  # -- Specifies if a ServiceAccount should be created.
+  create: true
+  # -- Additional annotations for the ServiceAccount.
+  annotations:
+    eks.amazonaws.com/role-arn: "arn:aws:iam::434798608807:role/Karpenter20230725104713184600000001"
+
+serviceMonitor:
+  # -- Specifies whether a ServiceMonitor should be created.
+  enabled: false
+
+
+replicas: 2
+# -- The number of old ReplicaSets to retain to allow rollback.
+revisionHistoryLimit: 10
+# -- Strategy for updating the pod.
+strategy:
+  rollingUpdate:
+    maxUnavailable: 1
+
+podDisruptionBudget:
+  name: karpenter
+  maxUnavailable: 1
+# -- SecurityContext for the pod.
+podSecurityContext:
+  fsGroup: 1000
+# -- PriorityClass name for the pod.
+priorityClassName: system-cluster-critical
+# This is required when using a custom CNI.
+hostNetwork: false
+# -- Configure the DNS Policy for the pod
+dnsPolicy: Default
+# -- Configure DNS Config for the pod
+
+nodeSelector:
+  kubernetes.io/os: linux
+# -- Affinity rules for scheduling the pod. If an explicit label selector is not provided for pod affinity or pod anti-affinity one will be created from the pod selector labels.
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: karpenter.sh/provisioner-name
+              operator: DoesNotExist
+  podAntiAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      - topologyKey: "kubernetes.io/hostname"
+# -- Topology spread constraints to increase the controller resilience by distributing pods across the cluster zones. If an explicit label selector is not provided one will be created from the pod selector labels.
+topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: topology.kubernetes.io/zone
+    whenUnsatisfiable: ScheduleAnyway
+# -- Tolerations to allow the pod to be scheduled to nodes with taints.
+tolerations:
+  - key: CriticalAddonsOnly
+    operator: Exists
+
+controller:
+  image:
+    # -- Repository path to the controller image.
+    repository: public.ecr.aws/karpenter/controller
+    # -- Tag of the controller image.
+    tag: v0.28.1
+    # -- SHA256 digest of the controller image.
+    digest: sha256:66227007f8ebadd16da3095a4c966ab9cf56a90a9f71238f341404bbafb1acea
+
+
+  resources:
+    requests:
+      cpu: 1
+      memory: 1Gi
+    limits:
+      cpu: 1
+      memory: 1Gi
+
+  # -- Controller outputPaths - default to stdout only
+  outputPaths:
+    - stdout
+  # -- Controller errorOutputPaths - default to stderr only
+  errorOutputPaths:
+    - stderr
+
+  metrics:
+    # -- The container port to use for metrics.
+    port: 8000
+  healthProbe:
+    # -- The container port to use for http health probe.
+    port: 8081
+webhook:
+  logLevel: error
+  # -- The container port to use for the webhook.
+  port: 8443
+# -- Global log level
+logLevel: debug
+# -- Global log encoding
+logEncoding: console
+# -- Global Settings to configure Karpenter
+settings:
+  # -- The maximum length of a batch window. The longer this is, the more pods we can consider for provisioning at one
+  # time which usually results in fewer but larger nodes.
+  batchMaxDuration: 10s
+  # -- The maximum amount of time with no new ending pods that if exceeded ends the current batching window. If pods arrive
+  # faster than this time, the batching window will be extended up to the maxDuration. If they arrive slower, the pods
+  # will be batched separately.
+  batchIdleDuration: 1s
+  # -- AWS-specific configuration values
+  aws:
+    # -- Cluster name.
+    clusterName: "int0"
+    # -- If true then instances that support pod ENI will report a vpc.amazonaws.com/pod-eni resource
+    enablePodENI: false
+    # -- Indicates whether new nodes should use ENI-based pod density
+    # DEPRECATED: Use `.spec.kubeletConfiguration.maxPods` to set pod density on a per-provisioner basis
+    enableENILimitedPodDensity: true
+    # -- If true then assume we can't reach AWS services which don't have a VPC endpoint
+    # This also has the effect of disabling look-ups to the AWS pricing endpoint
+    isolatedVPC: false
+    # -- The VM memory overhead as a percent that will be subtracted from the total memory for all instance types
+    vmMemoryOverheadPercent: 0.075
+  # -- Feature Gate configuration values. Feature Gates will follow the same graduation process and requirements as feature gates
+  # in Kubernetes. More information here https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/#feature-gates-for-alpha-or-beta-features
+  featureGates:
+    # -- driftEnabled is in ALPHA and is disabled by default.
+    # Setting driftEnabled to true enables the drift deprovisioner to watch for drift between currently deployed nodes
+    # and the desired state of nodes set in provisioners and node templates
+    driftEnabled: false

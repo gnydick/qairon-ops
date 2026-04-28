@@ -1,0 +1,21 @@
+{
+  "catalogs": [
+    {
+      "role": "admin",
+      "catalog": "(hive|system)",
+      "allow": "all"
+    },
+    {
+      "catalog": "jmx",
+      "allow": "all"
+    },
+    {
+      "catalog": "hive",
+      "allow": "all"
+    },
+    {
+      "catalog": "system",
+      "allow": "none"
+    }
+  ]
+}

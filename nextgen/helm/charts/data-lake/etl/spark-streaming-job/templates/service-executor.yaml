@@ -1,0 +1,27 @@
+{{ if and .Values.monitoring.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "spark-streaming.fullname" . }}-exec
+  labels:
+    {{- include "spark-streaming.labels" . | nindent 4 }}
+    app.kubernetes.io/role: executor
+    spark-role: executor
+spec:
+  selector:
+    spark-role: executor
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  type: {{ .Values.service.executor.type }}
+  {{- with .Values.service.executor.externalIPs }}
+  externalIPs:
+    {{ toYaml . | nindent 4 }}
+  {{- end }}
+  {{- if .Values.service.executor.loadBalancerIP }}
+  loadBalancerIP: {{ .Values.service.executor.loadBalancerIP }}
+  {{- end }}
+  ports:
+  {{- range $key, $value := .Values.service.executor.ports }}
+    - name: {{ $key }}
+{{ toYaml $value | indent 6 }}
+  {{- end }}
+{{ end }}

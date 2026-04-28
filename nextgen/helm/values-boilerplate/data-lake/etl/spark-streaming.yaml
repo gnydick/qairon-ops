@@ -1,0 +1,130 @@
+# used for .Chart.Version override from parent charts
+global:
+  version: ""
+
+mainClass: ""
+
+# used for fetch artifact automaticaly
+artifactory:
+  url: https://artifactory.data.imvu.com:443/artifactory
+  repo: generic-local
+  package: aws-data-streaming-jobs-3.0.0
+  extention: "jar"
+
+mainApplicationFile: ""
+
+spark:
+  version: 3.0.0
+
+deploymentEnv: {}
+
+image:
+  repository: dkr.ecr.us-west-2.amazonaws.com/spark-k8s
+  pullPolicy: IfNotPresent
+  tag: "3.0.0-prometheus"
+
+hadoopConf:
+   fs.s3.aws.credentials.provider: com.amazonaws.auth.DefaultAWSCredentialsProviderChain
+   fs.s3.impl: org.apache.hadoop.fs.s3a.S3AFileSystem
+   fs.s3a.aws.credentials.provider: com.amazonaws.auth.DefaultAWSCredentialsProviderChain
+   fs.s3a.impl: org.apache.hadoop.fs.s3a.S3AFileSystem
+   hive.metastore.client.socket.timeout: "1800"
+
+sparkConf:
+  "spark.hadoop.fs.s3a.path.style.access": "true"
+  "spark.hadoop.fs.s3a.endpoint": "s3.us-west-2.amazonaws.com"
+  "spark.hadoop.fs.s3a.connection.ssl.enabled": "true"
+  "spark.hadoop.fs.s3.connection.ssl.enabled": "true"
+  "spark.hadoop.fs.s3a.aws.credentials.provider": "com.amazonaws.auth.InstanceProfileCredentialsProvider"
+  "spark.sql.storeAssignmentPolicy": "legacy"
+  "spark.streaming.stopGracefullyOnShutdown": "true"
+  "spark.sql.session.timeZone": "America/Los_Angeles"
+  "spark.eventLog.enabled": "true"
+  "spark.eventLog.rolling.enabled": "true"
+  "spark.eventLog.rolling.maxFileSize": "128m"
+  "spark.hadoop.mapreduce.fileoutputcommitter.algorithm.version": "2"
+  "spark.hadoop.hive.metastore.client.socket.timeout": "1800"
+  "spark.sql.hive.metastore.client.socket.timeout": "1800"
+
+
+arguments: []
+
+executor:
+  instances: 2
+  #cores: 1
+  coreRequest: "600m"
+  coreLimit: "1200m"
+  memory: "2048m"
+  nodeSelector:
+    streaming: "true"
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: "streaming"
+            operator: In
+            values:
+            - "true"
+  tolerations:
+  - key: "streaming"
+    operator: "Equal"
+    value: "true"
+    effect: "NoSchedule"
+
+driver:
+  #cores: 1
+  coreRequest: "600m"
+  coreLimit: "1200m"
+  memory: "2048m"
+  nodeSelector: {}
+  affinity: {}
+  tolerations: []
+
+
+
+dynamicAllocation:
+  enabled: false
+  initialExecutors: 2
+  minExecutors: 1
+  maxExecutors: 6
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+
+monitoring:
+  enabled: true
+
+service:
+  driver:
+    ports:
+      http:
+        port: 80
+        targetPort: 4040
+        protocol: TCP
+      jmxxp:
+        port: 8090
+        targetPort: 8090
+        protocol: TCP
+    type: ClusterIP
+    port: 80
+    externalIPs: []
+    loadBalancerIP: ""
+    annotations: {}
+  executor:
+    ports:
+      execjmxxp:
+        port: 8090
+        targetPort: 8090
+        protocol: TCP
+    type: ClusterIP
+    port: 80
+    externalIPs: []
+    loadBalancerIP: ""
+    annotations: {}

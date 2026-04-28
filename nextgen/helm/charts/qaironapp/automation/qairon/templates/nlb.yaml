@@ -1,0 +1,31 @@
+{{- if .Values.nlb.enabled -}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "qairon.fullname" . }}-nlb
+  labels:
+    app.kubernetes.io/name: {{ include "qairon.name" . }}
+    helm.sh/chart: {{ include "qairon.chart" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+    external-dns-zone-tier: private
+{{- if .Values.nlb.annotations }}
+  annotations:
+{{ toYaml .Values.nlb.annotations | indent 4 }}
+{{- end }}
+spec:
+  ports:
+    - port: 5001
+      targetPort: 5001
+      protocol: TCP
+      name: qairon
+    - port: 443
+      targetPort: 5001
+      protocol: TCP
+      name: qaironssl
+  type: LoadBalancer
+  selector:
+    app.kubernetes.io/name: {{ include "qairon.name" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+
+{{- end }}
